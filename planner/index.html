@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeDue Planner</title>
+<meta name="claude:search" content="HomeDue is a home-care planner for households in Indian cities. You describe your home and when things like AC service, deep cleaning or pest control were last done, and an AI agent builds a due-date plan that says what to book ahead before the seasonal rush, what is not due yet, what you can do yourself, and whether a recent service is still under guarantee. It also checks a problem at home and suggests the safest next step, and adds reminders to your own calendar. It looks like a service book with a timeline of cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, calm, honest; a helper that also says "not yet"
+   IDEA: the service book that lives in a car's glovebox, but for a home
+   PICTURE: the plan itself, a stack of due cards sorted by what to do now
+   COLOUR and TYPE: white, near-black ink, violet accent, amber for "book ahead"; Inter throughout
+   LAYOUT: input left, plan right; problem check and agent log below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111015);--ink:light-dark(#0f0f0f,#ececf1);--mute:light-dark(#5b5b66,#a3a3b0);--teal:light-dark(#6e42e5,#a58bff);--sf:light-dark(#c2650a,#f2a541);--pan:light-dark(#f5f5f7,#1c1a24);--rule:light-dark(#e6e6eb,#33303f);--ok:light-dark(#0e7a3e,#6fcf97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .35em;font-weight:800}h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:24px}h3{font-size:17px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mute)}p{margin:.3em 0 .9em;max-width:68ch}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;min-height:44px}
+button{cursor:pointer;font-weight:700}.pri{background:var(--teal);color:var(--bg);border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--sf);outline-offset:2px}a{color:var(--teal)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+.badge{font-size:13px;background:var(--pan);padding:4px 10px;border-radius:20px;color:var(--mute)}
+</style>
+<header class="band" style="padding-bottom:12px"><div class="wrap top">
+  <div><h1>Book your home's next service before it becomes urgent</h1>
+  <p>Tell HomeDue what your home has and when things were last done. It works out what's due, what can wait, what you can do yourself, and when to book so you get a slot before the rush.</p></div>
+  <span class="badge">Student concept for an Urban Company case study · not affiliated · books nothing for you</span>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.box{background:var(--pan);border-radius:14px;padding:18px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;background:transparent}.tabs button[aria-selected=true]{background:var(--bg);border-color:var(--teal)}
+textarea{width:100%;min-height:150px;resize:vertical}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.fl{display:grid;gap:4px;font-size:13px;color:var(--mute)}.fl select,.fl input{width:100%}
+.item{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 64px 44px;gap:6px;align-items:end;margin-top:8px}
+.item button{padding:0}
+.chat{display:grid;gap:8px;margin-top:12px}.msg{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;white-space:pre-wrap}
+.msg.ai{border-left:4px solid var(--teal)}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.item{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="band" style="padding-top:8px"><div class="wrap main">
+  <section class="box" aria-labelledby="inT">
+    <h2 id="inT">Your home</h2>
+    <div class="grid2">
+      <label class="fl">City<select id="city"></select></label>
+      <label class="fl">Who lives there<select id="hh"><option value="std">Adults only</option><option value="kids">Family with kids</option><option value="elderly">Family with elderly parents</option><option value="pets">Has pets</option></select></label>
+    </div>
+    <div class="tabs" role="tablist" style="margin-top:14px">
+      <button role="tab" id="tA" aria-selected="true" type="button">Tell it in your words</button>
+      <button role="tab" id="tF" aria-selected="false" type="button">Quick form</button>
+    </div>
+    <div id="pA">
+      <textarea id="free" placeholder="e.g. 2 ACs, last serviced in March. 3 bathrooms, deep cleaned on 2 Dec. Kitchen never deep cleaned. Pest control was in August. RO filter changed a year ago."></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="pri" id="go" type="button">Build my plan</button><button id="ex" type="button">Fill an example</button></div>
+      <p class="small" id="aiNote">An AI model reads what you write and turns it into items; fixed rules then decide dates, seasons and guarantees, so the AI never invents a due date.</p>
+      <div class="chat" id="chat"></div>
+    </div>
+    <div id="pF" hidden>
+      <div id="items"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="add" type="button">Add item</button><button class="pri" id="goF" type="button">Build my plan</button></div>
+      <p class="small">Leave "last done" empty if you don't know. Count is how many (ACs, bathrooms).</p>
+    </div>
+  </section>
+
+  <style>
+  .grp h3{display:flex;gap:8px;align-items:center;margin-top:14px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .card{border:1px solid var(--rule);border-left:6px solid var(--rule);border-radius:12px;padding:12px 14px;margin-top:8px;background:var(--bg)}
+  .card.book{border-left-color:var(--sf)}.card.soon{border-left-color:var(--teal)}.card.wait{border-left-color:var(--ok)}
+  .card b{font-size:16px}.when{font-weight:800;white-space:nowrap}.card .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+  .card p{font-size:14.5px;margin:.35em 0}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.acts a{font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-height:40px}
+  .gu{font-size:13px;background:var(--pan);border-radius:8px;padding:6px 8px;margin-top:6px}
+  .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sum div{background:var(--pan);border-radius:12px;padding:10px}.sum b{display:block;font-size:28px;line-height:1.1}
+  .empty{border:2px dashed var(--rule);border-radius:14px;padding:26px;text-align:center;color:var(--mute)}
+  </style>
+  <section aria-labelledby="plT">
+    <h2 id="plT">Your plan</h2>
+    <div class="sum" id="sum" hidden></div>
+    <div id="plan"><div class="empty">Your due-date plan appears here. Try "Fill an example" to see one.</div></div>
+  </section>
+</div></main>
+
+<style>
+.tri{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.verdict{border-radius:12px;padding:14px;background:var(--pan);border-left:6px solid var(--teal)}.verdict.red{border-left-color:#c0392b}
+@media(max-width:860px){.tri{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--pan)"><div class="wrap tri">
+  <div>
+    <h2>Something wrong at home? Check before you call anyone</h2>
+    <p>Describe the problem. HomeDue checks safety first, then whether your last service is still under guarantee, then what you can try yourself.</p>
+    <div class="grid2"><label class="fl">What's affected<select id="tc"></select></label><label class="fl">Last service date (if any)<input type="date" id="td"></label></div>
+    <label class="fl" style="margin-top:8px">What's happening<input id="tp" placeholder="e.g. AC dripping water inside"></label>
+    <button class="pri" id="tgo" type="button" style="margin-top:10px">Check it</button>
+  </div>
+  <div id="tout" aria-live="polite"><div class="verdict"><b>You'll get one clear next step.</b><p class="small">Safety issue → act now. Under guarantee → raise it in the app where you booked, so the cover applies. Otherwise → a quick check to try, then book if it doesn't fix it.</p></div></div>
+</div></section>
+
+<style>
+.log{font-size:14px;display:grid;gap:4px}.log div{background:var(--bg);border-radius:8px;padding:6px 10px;font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+</style>
+<section class="band"><div class="wrap">
+  <details><summary style="font-weight:700;min-height:44px;display:flex;align-items:center">How the agent decided (tool log)</summary>
+    <p class="small">Every tool the agent called, in order. Used to check it picks the right tool at the right moment.</p>
+    <div class="log" id="log"><div>No calls yet.</div></div>
+  </details>
+  <p class="small" style="margin-top:18px">Service intervals are typical guidance for Indian homes, not rules. Guarantee periods are shown only where the service provider publishes them (e.g. a 90-day guarantee on AC service and up to 30 days on repairs on Urban Company's public pages); otherwise check in the app where you booked. HomeDue does not book, message or log in to anything. What you type stays in this browser.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* knowledge base: months between services (by household), seasonal anchor, guarantee days, DIY step */
+const KB={
+ ac:{n:'AC service',m:{std:6,kids:6,elderly:6,pets:4},season:'summer',sOnly:1,lead:21,g:90,diy:'Wash the AC filters every 2–3 weeks while in use; it keeps cooling up between services.'},
+ bath:{n:'Bathroom deep clean',m:{std:3,kids:2,elderly:2,pets:2},lead:7,g:null,diy:'Weekly: descaler on taps and tiles, keep drains clear with hot water.'},
+ kitchen:{n:'Kitchen deep clean',m:{std:6,kids:4,elderly:4,pets:4},lead:7,g:null,diy:'Monthly: degrease the hob and chimney filter with hot soapy water.'},
+ home:{n:'Full home deep clean',m:{std:12,kids:6,elderly:6,pets:6},season:'festive',sOnly:1,lead:21,g:null,diy:'Spot-clean high-touch areas weekly; the full clean can wait.'},
+ sofa:{n:'Sofa / carpet cleaning',m:{std:12,kids:6,elderly:12,pets:4},lead:7,g:null,diy:'Vacuum weekly; treat spills straight away.'},
+ pest:{n:'Pest control',m:{std:4,kids:3,elderly:3,pets:3},season:'monsoon',lead:14,g:null,diy:'Seal food, fix leaks and empty bins daily between treatments.'},
+ ro:{n:'Water purifier (RO) service',m:{std:6,kids:4,elderly:4,pets:6},lead:7,g:null,diy:'Wipe the tank monthly; if water tastes odd, book sooner.'},
+ chimney:{n:'Chimney cleaning',m:{std:6,kids:6,elderly:6,pets:6},lead:7,g:30,diy:'Soak the mesh filter in hot water with soda every 2–3 weeks.'},
+ tank:{n:'Water tank cleaning',m:{std:6,kids:6,elderly:6,pets:6},season:'monsoon',lead:14,g:null,diy:'Keep the lid closed and check for algae monthly.'},
+ geyser:{n:'Geyser service',m:{std:12,kids:12,elderly:12,pets:12},season:'winter',sOnly:1,lead:21,g:30,diy:'Drain a little water monthly to flush sediment.'}
+};
+const CITIES={Bengaluru:{summer:3,monsoon:6,winter:12,festive:10},Mumbai:{summer:3,monsoon:6,winter:12,festive:10},'Delhi NCR':{summer:4,monsoon:7,winter:11,festive:10},Hyderabad:{summer:3,monsoon:6,winter:12,festive:10},Chennai:{summer:3,monsoon:10,winter:12,festive:10},Pune:{summer:3,monsoon:6,winter:12,festive:10},Kolkata:{summer:3,monsoon:6,winter:12,festive:10},Other:{summer:3,monsoon:6,winter:12,festive:10}};
+const SEAS={summer:'summer heat',monsoon:'monsoon',winter:'winter',festive:'festive season'};
+$('city').innerHTML=Object.keys(CITIES).map(c=>`<option>${esc(c)}</option>`).join('');
+const opts=Object.entries(KB).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+$('tc').innerHTML=opts;
+
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+const parseLast=s=>{if(!s)return null;const m=/^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s);if(!m)return null;let d=new Date(+m[1],+m[2]-1,+(m[3]||15));d.setHours(0,0,0,0);if(d>today()){if(m[3])return null;d=today()}return d};
+
+let items=[];const log=[];
+function addLog(t,inp,out){log.push(`${new Date().toLocaleTimeString()} ${t}(${JSON.stringify(inp)}) → ${JSON.stringify(out).slice(0,160)}`);$('log').innerHTML=log.map(l=>`<div>${esc(l)}</div>`).join('')}
+
+/* core rule: decide one action per item */
+function decide(it){const kb=KB[it.cat];if(!kb)return null;const hh=$('hh').value,city=CITIES[$('city').value],T=today(),last=parseLast(it.last);
+ let due,why;
+ if(!last){due=T;why='No record of the last service, so treat it as due.'}
+ else{due=addM(last,kb.m[hh]);why=`Typical gap is about ${kb.m[hh]} months${hh!=='std'?' for your household':''}.`;
+  if(kb.season){let a=new Date(T.getFullYear(),city[kb.season]-1,1);if(a<T)a=new Date(T.getFullYear()+1,city[kb.season]-1,1);
+   if(kb.sOnly){let b=new Date(last.getFullYear(),city[kb.season]-1,1);while(b<=addD(last,60))b=new Date(b.getFullYear()+1,b.getMonth(),1);
+    due=addD(b,-kb.lead);why=`Best done just before the ${SEAS[kb.season]} (from ${fmt(b)}), when demand and slot waits peak.`;
+    if(addM(last,kb.m[hh]*2)<due){due=addM(last,kb.m[hh]*2);why='It has been a long time since the last service.'}}
+   else{const pre=addD(a,-kb.lead);if(due>a&&(a-last)/864e5>60){due=pre;why=`Get it done before the ${SEAS[kb.season]} (from ${fmt(a)}), when slots get scarce.`}}}}
+ const bookBy=addD(due,-kb.lead),days=Math.round((due-T)/864e5);
+ let g=null;if(last&&kb.g){const end=addD(last,kb.g);if(end>=T)g=end}
+ let act;if(days<=30)act='book';else if(days<=90)act='soon';else act='wait';
+ return {cat:it.cat,name:kb.n,count:it.count||1,last,due,bookBy:bookBy<T?T:bookBy,days,act,why,g,diy:kb.diy};}
+
+function gcal(p){const d=p.bookBy;const q=new URLSearchParams({action:'TEMPLATE',text:`Book ${p.name}${p.count>1?' ×'+p.count:''}`,dates:`${ymd(d)}/${ymd(addD(d,1))}`,details:`HomeDue reminder: ${p.name} is due around ${fmt(p.due)}. Booking now gives you a better choice of slots. ${p.why}`});return 'https://calendar.google.com/calendar/render?'+q}
+
+function render(){const P=items.map(decide).filter(Boolean).sort((a,b)=>a.due-b.due);
+ if(!P.length){$('plan').innerHTML='<div class="empty">Add at least one item to see your plan.</div>';$('sum').hidden=true;return P}
+ const n={book:0,soon:0,wait:0};P.forEach(p=>n[p.act]++);
+ $('sum').hidden=false;$('sum').innerHTML=`<div><b>${n.book}</b><span class="small">book in the next 30 days</span></div><div><b>${n.soon}</b><span class="small">coming up in 1–3 months</span></div><div><b>${n.wait}</b><span class="small">not due yet</span></div>`;
+ const G=[['book','Book ahead now','var(--sf)'],['soon','Coming up: set a reminder','var(--teal)'],['wait','Not due yet: nothing to book','var(--ok)']];
+ $('plan').innerHTML=G.filter(([k])=>n[k]).map(([k,t,c])=>`<div class="grp"><h3><span class="dot" style="background:${c}"></span>${t}</h3>`+P.filter(p=>p.act===k).map(p=>`<div class="card ${k}"><div class="row"><b>${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><span class="when">${k==='wait'?'Due ~'+fmt(p.due):p.days<0?'Overdue':'Book by '+fmt(p.bookBy)}</span></div><p>${esc(p.why)}${p.last?` Last done ${fmt(p.last)}.`:''}</p>${k!=='book'?`<p><b>Meanwhile:</b> ${esc(p.diy)}</p>`:''}${p.g?`<div class="gu">Still under the provider's ${KB[p.cat].g}-day guarantee until ${fmt(p.g)}. If something's wrong, raise it in the app where you booked; a direct call to the technician usually isn't covered.</div>`:''}<div class="acts">${k!=='wait'?`<a href="${esc(gcal(p))}" target="_blank" rel="noopener">Add reminder to Google Calendar</a>`:''}</div></div>`).join('')+'</div>').join('');
+ try{localStorage.setItem('homedue',JSON.stringify({items,city:$('city').value,hh:$('hh').value}))}catch(e){}
+ return P;}
+
+/* quick form */
+function formRows(){$('items').innerHTML=items.map((it,i)=>`<div class="item"><label class="fl">Item<select data-i="${i}" data-k="cat">${opts}</select></label><label class="fl">Last done<input type="month" data-i="${i}" data-k="last" value="${esc((it.last||'').slice(0,7))}"></label><label class="fl">Count<input type="number" min="1" max="9" data-i="${i}" data-k="count" value="${it.count||1}"></label><button type="button" data-del="${i}" aria-label="Remove">✕</button></div>`).join('');
+ items.forEach((it,i)=>{$('items').querySelector(`select[data-i="${i}"]`).value=it.cat})}
+$('items').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.k)return;items[i][t.dataset.k]=t.dataset.k==='count'?+t.value:t.value});
+$('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(+d,1);formRows()}});
+$('add').addEventListener('click',()=>{items.push({cat:'ac',last:'',count:1});formRows()});
+$('goF').addEventListener('click',()=>{addLog('form_plan',{items:items.length},{});render();try{$('plT').scrollIntoView({behavior:'smooth'})}catch(e){}});
+const tab=f=>{$('tA').setAttribute('aria-selected',!f);$('tF').setAttribute('aria-selected',f);$('pA').hidden=f;$('pF').hidden=!f;if(f)formRows()};
+$('tA').addEventListener('click',()=>tab(false));$('tF').addEventListener('click',()=>tab(true));
+
+/* triage tool (shared by AI and button) */
+const SAFE=/gas smell|smell of gas|spark|burning|smoke|shock|current|fire|flood|short circuit/i;
+const QUICK={ac:{'cool|warm|not cold':'Set cool mode at 24°C, wash the filters, and check the outdoor unit is running and not blocked.','drip|water|leak':'Switch it off; a blocked drain pipe or dirty filter is the usual cause. Wash filters and check the drain pipe outside isn\'t kinked.','smell|odour|odor':'Dirty filters usually cause it: wash them and run fan mode for 20 minutes.'},
+ bath:{'block|clog|drain':'Pour hot water with baking soda, then vinegar; wait 15 minutes and flush.','stain|scale|yellow':'Apply a descaler for 10 minutes and scrub; deep stains need a professional clean.'},
+ ro:{'slow|less water':'Check the tank valve is open and the inlet tap is on; a slow flow often means filters are due.','taste|smell':'Drain the tank fully once; if taste stays odd, the filter is due.'},
+ kitchen:{'grease|sticky':'Degrease with hot water and dish soap; soak the chimney filter.'},
+ chimney:{'suction|smoke|noise':'Clean the mesh filter; if suction stays weak after that, book a service.'},
+ pest:{'cockroach|ant|termite|bug':'Remove food and water sources tonight; gel bait helps short term.'},
+ geyser:{'not heat|cold|warm':'Check the switch and thermostat dial; trip switches often cause it.'}};
+function triage({cat,problem,last}){const T=today(),kb=KB[cat]||{n:'Item'};
+ if(SAFE.test(problem||''))return {verdict:'safety',title:'Safety first: act now',text:'Switch off the mains or the appliance (or close the gas valve), keep people away, and get a professional today. Don\'t wait for a planned slot.'};
+ const l=parseLast(last);if(l&&kb.g&&addD(l,kb.g)>=T)return {verdict:'guarantee',title:`Still under guarantee until ${fmt(addD(l,kb.g))}`,text:`Raise it in the app where you booked the ${kb.n} so the revisit is covered. Calling the technician directly usually isn't covered by the guarantee.`};
+ const q=QUICK[cat]||{};for(const [re,tip] of Object.entries(q))if(new RegExp(re,'i').test(problem||''))return {verdict:'diy',title:'Try this first (5–15 minutes)',text:tip+' If that doesn\'t fix it, book a visit.'};
+ return {verdict:'book',title:'Book a visit',text:`This needs a professional. Booking for a weekday morning usually gives more slot choice.${l?'':' Add the date to your plan once it\'s done.'}`};}
+function showTri(r){$('tout').innerHTML=`<div class="verdict ${r.verdict==='safety'?'red':''}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`}
+$('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('tp').value,last:$('td').value};const r=triage(inp);addLog('check_problem',inp,r.verdict);showTri(r)});
+
+/* AI agent */
+const EX='2 ACs, last serviced in March. 3 bathrooms, deep cleaned on 2 Dec. Kitchen never deep cleaned. Pest control was in August. RO filter changed about a year ago. Family with kids.';
+$('ex').addEventListener('click',()=>{$('free').value=EX;$('hh').value='kids'});
+const say=(t,ai)=>{const d=document.createElement('div');d.className='msg'+(ai?' ai':'');d.textContent=t;$('chat').appendChild(d);return d};
+function summary(P,q){const b=P.filter(p=>p.act==='book'),s=P.filter(p=>p.act==='soon'),w=P.filter(p=>p.act==='wait');
+ const L=[];if(b.length)L.push('Book ahead now: '+b.map(p=>`${p.name} by ${fmt(p.bookBy)}`).join('; ')+'.');
+ if(s.length)L.push('Coming up: '+s.map(p=>`${p.name} (~${fmt(p.due)})`).join('; ')+'. Add the reminders below.');
+ if(w.length)L.push('Not due yet: '+w.map(p=>p.name).join(', ')+'. Nothing to book.');
+ if(!P.length)L.push('I could not find any home items in that. Try naming them, e.g. "2 ACs serviced in March".');
+ if(q)L.push(q);return L.join('\n')}
+let busy=false,aiUsed=false;
+async function agent(){const t=$('free').value.trim();if(!t||busy)return;
+ busy=true;if(!aiUsed){items=[];aiUsed=true}$('go').disabled=true;say(t,false);const out=say('Reading your home…',true);
+ try{const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,today:new Date().toISOString().slice(0,10),city:$('city').value,household:$('hh').value})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||'failed');
+  addLog('extract_home',{chars:t.length},{items:(j.items||[]).length,problem:!!j.problem});
+  if(j.home){const i={};if(j.home.city&&CITIES[j.home.city]){$('city').value=j.home.city;i.city=j.home.city}if(j.home.household&&['std','kids','elderly','pets'].includes(j.home.household)){$('hh').value=j.home.household;i.household=j.home.household}if(Object.keys(i).length)addLog('set_home',i,'ok')}
+  const ok=[];for(const it of j.items||[]){if(!KB[it.cat])continue;const v={cat:it.cat,last:/^\d{4}-\d{2}(-\d{2})?$/.test(it.last||'')?it.last:'',count:Math.min(Math.max(+it.count||1,1),9)};const ex=items.find(x=>x.cat===v.cat);ex?Object.assign(ex,v):items.push(v);ok.push(v.cat)}
+  if(ok.length)addLog('add_items',{items:ok},ok);
+  const P=render();addLog('build_plan',{},P.map(p=>p.name+':'+p.act));
+  if(j.problem&&KB[j.problem.cat]){const tr=triage({cat:j.problem.cat,problem:j.problem.problem||'',last:j.problem.last||''});addLog('check_problem',j.problem,tr.verdict);showTri(tr);$('tc').value=j.problem.cat;$('tp').value=j.problem.problem||''}
+  out.textContent=summary(P,j.question);
+ }catch(e){out.textContent='The AI step is unavailable right now. Use the Quick form tab; the plan rules are the same.';addLog('extract_home',{},'error')}
+ busy=false;$('go').disabled=false;}
+$('go').addEventListener('click',agent);
+
+/* restore */
+try{const s=JSON.parse(localStorage.getItem('homedue')||'null');if(s&&Array.isArray(s.items)&&s.items.length){items=s.items;if(CITIES[s.city])$('city').value=s.city;if(s.hh)$('hh').value=s.hh;render()}}catch(e){}
+if(!items.length)items=[{cat:'ac',last:'',count:1},{cat:'bath',last:'',count:1}];
+['city','hh'].forEach(id=>$(id).addEventListener('change',()=>{if($('sum').hidden===false)render()}));
+}
+</script>
+</body>
+</html>

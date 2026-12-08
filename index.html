@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeDue case study</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111015);--ink:light-dark(#0f0f0f,#ececf1);--mute:light-dark(#5b5b66,#a3a3b0);--v:light-dark(#6e42e5,#a58bff);--pan:light-dark(#f5f5f7,#1c1a24);--rule:light-dark(#e6e6eb,#33303f)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,72px) 20px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+p{color:var(--mute);max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+a.card{display:block;text-decoration:none;color:var(--ink);background:var(--pan);border:1px solid var(--rule);border-radius:18px;padding:22px;min-height:44px}
+a.card:hover{border-color:var(--v)}a.card b{display:block;font-size:20px;margin-bottom:6px}a.card span{color:var(--mute);font-size:15px}
+.go{color:var(--v);font-weight:600;display:block;margin-top:12px}
+small{display:block;margin-top:36px;color:var(--mute);font-size:13px}
+@media(max-width:620px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body><main>
+<h1>Why happy customers don't book again, and a planner that fixes it</h1>
+<p>A product case study on raising the share of Urban Company customers who book again within 90 days. Two working parts:</p>
+<div class="cards">
+  <a class="card" href="/planner/"><b>HomeDue planner (MVP)</b><span>Describe your home. Get what to book ahead, what can wait, what to do yourself, guarantee checks and calendar reminders.</span><span class="go">Try it →</span></a>
+  <a class="card" href="/engine/"><b>AI discovery engine</b><span>2,831 public reviews tagged by theme and category, corrected for complaint bias. Search and filter every review.</span><span class="go">Explore →</span></a>
+</div>
+<small>Student concept, not affiliated with Urban Company. The planner books nothing and does not log in to any service. Text you type is sent to an AI model only to read it, and is not stored.</small>
+</main></body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UC Discovery Engine</title>
+<meta name="claude:search" content="An AI discovery engine for Urban Company repeat bookings: 2,831 public app reviews tagged by service category and theme, corrected for complaint bias, and checked against a survey and customer interviews. Visitors filter and search every review, see theme rates by star rating and category, and read how the engine was validated. Laid out like a newspaper data page with bar charts, a ranked opportunity table and a review explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: newspaper graphics desk, sober and exact
+   IDEA: a weekly leader page reporting what customers say before they quietly stop booking
+   PICTURE: the leak chain, from a predictable need to a saved phone number
+   COLOUR and TYPE: white, ink, one red for the finding, slate for data; Source Serif 4 heads, Inter body
+   LAYOUT: red tab, full-width finding, ruled panels, explorer at the end */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#5b6670,#9aa9b3);--red:light-dark(#e3120b,#ff5a4e);--sl:light-dark(#2e6f8e,#7fb6d0);--pan:light-dark(#e3ecf0,#17252d);--rule:light-dark(#cfd8dd,#2a3a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.6vw,50px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--mute)}p{max-width:70ch;margin:.4em 0 1em}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:600;font-size:13px;color:var(--mute)}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:4px 10px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-top:18px}
+.kpi{padding:12px 12px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border:0}
+.kpi b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:clamp(26px,3.4vw,38px);line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.chain{background:var(--pan);padding:18px}.chain .fig{min-height:400px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="wrap">
+  <span class="tab">Discovery engine · Urban Company 90-day repeat booking</span>
+  <div class="hero">
+    <div>
+      <h1>Happy customers don't come back because predictable needs turn urgent, and at that moment a saved number beats the app</h1>
+      <p>Public reviews are mostly about cancellations, support and price. The repeat-booking leak is quieter: needs like AC service and bathroom deep cleans go untracked until they're urgent, no slot is free, and the technician's number or a local vendor wins. Interviews surfaced this; reviews barely mention it.</p>
+      <div class="kpis">
+        <div class="kpi"><b>2,831</b><span>public reviews analysed (Play Store, App Store)</span></div>
+        <div class="kpi"><b>9 + 7</b><span>survey responses + valid interviews</span></div>
+        <div class="kpi"><b>2.5 vs 4.8</b><span>avg review stars vs UC's reported service rating: complaint bias</span></div>
+      </div>
+    </div>
+    <div class="chain"><div class="fig" id="chain"><svg role="img" aria-label="The leak chain"></svg></div>
+      <p class="small">The leak chain, assembled from interviews, survey and reviews. Steps 1–2 leave no trace in reviews; that is why primary research carries them.</p></div>
+  </div>
+</div></header>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.step{padding:14px 14px 10px 0;border-right:1px solid var(--rule)}.step:last-child{border:0}
+.step i{font-style:normal;color:var(--red);font-weight:600;font-size:13px}
+.step p{font-size:14px;margin:.3em 0}
+@media(max-width:820px){.pipe{grid-template-columns:minmax(0,1fr)}.step{border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+<section class="band" style="background:var(--pan)"><div class="wrap">
+  <h2>How the engine works, in five steps</h2>
+  <div class="pipe">
+    <div class="step"><i>1 · Collect</i><h3>Public sources only</h3><p>A Python collector pulls Google Play (2,394) and App Store (437) reviews. Reddit was blocked on the network used; Trustpilot and UC shareholder letters were read by web search. No logged-in UC pages.</p></div>
+    <div class="step"><i>2 · Clean</i><h3>Scope to the metric</h3><p>De-duplicate, then exclude InstaHelp (quick housekeeping) as the metric does. Rules caught most InstaHelp; the AI layer caught 8 more that rules missed.</p></div>
+    <div class="step"><i>3 · Tag</i><h3>Rules + AI, cross-checked</h3><p>A 13-theme, 6-category codebook tags every review by rule. Claude reads a stratified 100-review sample and assigns primary reason, fixability and "went elsewhere". The two layers are compared.</p></div>
+    <div class="step"><i>4 · De-bias</i><h3>Split by stars</h3><p>Every theme is reported separately for 1–2★, 3★ and 4–5★ reviewers, never pooled. Silent non-returners are covered by the survey and interviews, not reviews.</p></div>
+    <div class="step"><i>5 · Score</i><h3>Rank opportunities</h3><p>Each theme is scored on reach, whether a customer-side product can act on it, and how strongly primary research supports it.</p></div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+select,input,button{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px}
+:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+.bars{display:grid;gap:6px}.row{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.trk{display:grid;gap:2px}.b{height:9px;background:var(--sl)}.b.neg{background:var(--red)}.b.mid{background:var(--mute)}
+.lab{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:9px;margin-right:5px;vertical-align:middle}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Unhappy reviewers write about reliability; the fixable themes are small in public data</h2>
+    <p class="small">Share of reviews mentioning each theme, by star band. InstaHelp excluded. Choose a service category to see how it shifts.</p>
+    <div class="ctl"><label class="small" for="cat">Category</label><select id="cat"></select></div>
+    <div class="legend"><span><i style="background:var(--red)"></i>1–2★</span><span><i style="background:var(--mute)"></i>3★</span><span><i style="background:var(--sl)"></i>4–5★</span><span id="nlab"></span></div>
+    <div class="bars" id="bars" style="margin-top:10px"></div>
+  </div>
+  <div>
+    <h2>What the bias means</h2>
+    <p><b>Bias 1: complaints are over-represented.</b> Reviews average about 2.5★, while Urban Company reports a service rating near 4.8 in its shareholder letters. So no theme is read as a share of customers; it is read within a star band.</p>
+    <p><b>Bias 2: non-returners leave no trace.</b> Nobody reviews the AC service they forgot to book. "Planning / reminder" appears in under 3% of reviews, yet in the survey 5 of 7 valid respondents don't track services or wait until something breaks, and none get a reminder from the app.</p>
+    <p><b>What interviews added.</b> Technicians sharing their own number appears in only 12 of 2,441 reviews (0.5%), because it helps the customer; it came up in the interviews unprompted. The AI layer also found two cases the rules missed, such as a customer telling the professional "you are the only one I will call".</p>
+  </div>
+</div></section>
+
+<style>
+.score td:first-child{font-weight:600}.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--pan);white-space:nowrap}
+.pill.hi{background:var(--red);color:#fff}
+</style>
+<section class="band" style="background:var(--pan)"><div class="wrap">
+  <h2>Ranked opportunities: timing of the need beats every complaint theme once controllability is counted</h2>
+  <p class="small">Score = reach (share of core reviews, with silent-bias uplift where primary research shows the theme is under-reported) × customer-side controllability (0, 0.5, 1) × primary-research support (1–3). Reach is computed live from the data.</p>
+  <div class="scroll"><table class="stack score" id="opp"><thead><tr><th>Opportunity area</th><th>Reviews</th><th>Customer-side lever?</th><th>Survey & interviews</th><th>Score</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>.ev td:nth-child(2),.ev td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}</style>
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Engine quality: rules agree with the AI reader 63% of the time</h2>
+    <p class="small">On a stratified sample of 100 core reviews read by Claude. "Recall" = the rule tagger also found the reason the AI judged primary.</p>
+    <div class="scroll"><table class="ev"><thead><tr><th>Primary reason (AI)</th><th>Reviews</th><th>Rule recall</th></tr></thead><tbody id="ev"></tbody></table></div>
+  </div>
+  <div>
+    <h3>Where the engine failed, and what changed</h3>
+    <p><b>InstaHelp leaking into scope.</b> Rules missed 8 of 100 sampled reviews that were about house help ("insta package", "helper"). These were moved out of scope, so InstaHelp complaints don't inflate slot and cancellation rates.</p>
+    <p><b>Quality and praise are under-detected.</b> Rules catch only about 4 in 10 quality complaints and positive reviews, which use varied words. Treat those rates as floors.</p>
+    <p><b>False positives on "other app" and "number".</b> "Other UPI apps" and "her number for my mother" matched the local-alternative and off-platform rules. Off-platform counts were hand-checked.</p>
+    <p class="small">The hand-labelled 20-review golden set is scored in the AI Evidence Log.</p>
+  </div>
+</div></section>
+
+<style>
+.ex{display:grid;gap:10px}.card{border-top:1px solid var(--rule);padding:10px 0}.card p{margin:.2em 0;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mute)}.tag{background:var(--pan);padding:1px 7px;border-radius:9px}.tag.ai{background:var(--sl);color:#fff}
+#more{margin-top:12px}
+</style>
+<section class="band" style="background:var(--pan)"><div class="wrap">
+  <h2>Test it: search and filter every review</h2>
+  <p class="small">Every number above comes from these records. Try "slot", "local", "number" or "remind", and filter by stars or category. Reviews read by the AI layer show its labels in blue.</p>
+  <form class="ctl" id="f">
+    <input id="q" type="search" placeholder="Search words, e.g. slot" aria-label="Search">
+    <select id="fs" aria-label="Stars"><option value="">All stars</option><option value="1">1–2★</option><option value="3">3★</option><option value="4">4–5★</option></select>
+    <select id="fc" aria-label="Category"></select>
+    <select id="ft" aria-label="Theme"></select>
+    <label class="small" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="fi" style="min-height:auto"> include InstaHelp</label>
+  </form>
+  <p id="cnt" class="small">Loading reviews…</p>
+  <div class="ex" id="ex"></div>
+  <button id="more" type="button" hidden>Show 25 more</button>
+</div></section>
+
+<footer class="band"><div class="wrap small">
+  <p>Sources: Google Play and Apple App Store public reviews of the Urban Company app (collected Dec 2026); Urban Company shareholder letters and earnings calls (repeat customers ≈ 82–83% of NTV; service rating ≈ 4.8); Trustpilot pages; a 9-response screener survey and 7 interviews with customers who booked in the last 6 months. No personal data is shown. Built as a student case study; not affiliated with Urban Company.</p>
+</div></footer>
+
+<script>
+{
+const TH={slot_availability:'No slot available',cancel_noshow:'Cancellation / no-show',price_value:'Price / value',support:'Support',quality:'Service quality',refund_warranty:'Refund / warranty',local_alternative:'Local vendor / other app',planning_reminder:'Planning / reminder',off_platform:'Professional\'s own number',same_pro:'Wants same professional',churn_statement:'Says they will stop',positive_experience:'Positive experience'};
+const CAT={cleaning:'Cleaning',ac_appliance:'AC / appliance',salon_spa:'Salon / spa',repairs:'Plumbing / electrical / carpentry',pest:'Pest control',painting:'Painting'};
+const RS={SLOT:'No slot',CANCEL:'Cancellation / no-show',PRICE:'Price',QUAL:'Quality',SUPPORT:'Support / refund',UX:'App / UX',LOCAL:'Local vendor',POS:'Positive'};
+const RMAP={SLOT:['slot_availability'],CANCEL:['cancel_noshow'],PRICE:['price_value'],QUAL:['quality'],SUPPORT:['support','refund_warranty'],LOCAL:['local_alternative'],POS:['positive_experience']};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let D=[],core=[];
+
+/* leak chain */
+const chain=$('chain').querySelector('svg');
+const steps=[['Predictable need','AC before summer, bathroom deep clean'],['Not tracked','5 of 7 surveyed: no schedule; 0 app reminders'],['Turns urgent','opens the app at the last minute, often peak time'],['No slot free','9% of core reviews; 25% in pest, 13% in salon'],['Fastest option wins','technician\'s number, local vendor, other app'],['New default','next need skips UC, even after a good service']];
+const drawChain=()=>{const W=chain.clientWidth,H=chain.clientHeight,n=steps.length,gap=8,h=(H-gap*(n-1))/n,narrow=W<420;
+ chain.innerHTML=steps.map((s,i)=>{const y=i*(h+gap),w=W-(i*(narrow?10:24)),x=0,red=i>=3;
+ return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${red?'var(--red)':'var(--sl)'}" opacity="${red?1:.85}"/>`+
+ `<text x="${x+12}" y="${y+h/2-3}" fill="#fff" font-size="${narrow?14:16}" font-weight="600" font-family="Inter,sans-serif">${i+1}. ${esc(s[0])}</text>`+
+ `<text x="${x+12}" y="${y+h/2+15}" fill="#fff" font-size="13" font-family="Inter,sans-serif" opacity=".92">${esc(narrow?s[1].slice(0,44):s[1])}</text>`}).join('');};
+const roC=new ResizeObserver(drawChain);roC.observe(chain);
+
+const band=r=>r<=2?1:r===3?3:4;
+const has=(t,k)=>t.split('|').includes(k);
+
+function bars(){const c=$('cat').value;const sub=core.filter(d=>!c||has(d.c,c));
+ const g={1:sub.filter(d=>band(d.r)===1),3:sub.filter(d=>band(d.r)===3),4:sub.filter(d=>band(d.r)===4)};
+ $('nlab').textContent=`n = ${sub.length} (${g[1].length} / ${g[3].length} / ${g[4].length})`;
+ const keys=Object.keys(TH).filter(k=>k!=='positive_experience');
+ const pct=(arr,k)=>arr.length?arr.filter(d=>has(d.t,k)).length/arr.length*100:0;
+ const rows=keys.map(k=>[k,pct(g[1],k),pct(g[3],k),pct(g[4],k)]).sort((a,b)=>b[1]-a[1]);
+ const mx=Math.max(...rows.flatMap(r=>r.slice(1)),1);
+ $('bars').innerHTML=rows.map(([k,a,m,b])=>`<div class="row"><span>${esc(TH[k])}</span><div class="trk">${[[a,'neg'],[m,'mid'],[b,'']].map(([v,cl])=>`<div style="display:flex;align-items:center;gap:6px"><div class="b ${cl}" style="width:${(v/mx*82).toFixed(1)}%"></div><span class="lab">${v.toFixed(1)}%</span></div>`).join('')}</div></div>`).join('');}
+
+function opp(){const n=core.length,cnt=k=>core.filter(d=>has(d.t,k)).length;
+ const O=[
+  ['Timing of predictable needs (no tracking → urgent)', cnt('planning_reminder'),2.5,1,3,'Yes: plan and remind ahead','5/7 don\'t track; all interviewees book AC and deep clean reactively'],
+  ['No slot at the moment of need', cnt('slot_availability'),1,0.5,3,'Partly: book ahead of peak','Top interview complaint; "slot when required"'],
+  ['Saved technician number / local vendor', cnt('off_platform')+cnt('local_alternative'),1.5,0.5,3,'Partly: give a reason to return via app','Raised unprompted in interviews; 3/7 survey next need went local or DIY'],
+  ['Price / value', cnt('price_value'),1,0,2,'No: pricing is out of bounds','"Cost" in survey (2/7)'],
+  ['Cancellation / no-show', cnt('cancel_noshow'),1,0,1,'No: professional management',''],
+  ['Support / refund', cnt('support'),1,0,1,'No: operations','']];
+ const rows=O.map(([a,c,up,ctl,pr,l,ev])=>{const reach=c/n*100;return [a,c,reach,ctl,pr,l,ev,reach*up*ctl*pr]}).sort((x,y)=>y[7]-x[7]);
+ const top=rows[0][7];
+ $('opp').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${r[1]} (${r[2].toFixed(1)}%)</td><td>${esc(r[5])}</td><td>${esc(r[6]||'Little or none')}</td><td class="n"><span class="pill ${r[7]===top?'hi':''}">${r[7].toFixed(1)}</span></td></tr>`).join('');}
+
+function evalT(){const s=D.filter(d=>d.a&&d.i===0&&d.a[2]!=='UX');const by={};
+ s.forEach(d=>{const r=d.a[2];by[r]=by[r]||[0,0];by[r][0]++;if((RMAP[r]||[]).some(k=>has(d.t,k)))by[r][1]++});
+ const tot=Object.values(by).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]);
+ $('ev').innerHTML=Object.entries(by).sort((a,b)=>b[1][0]-a[1][0]).map(([k,[n,h]])=>`<tr><td>${esc(RS[k])}</td><td>${n}</td><td>${Math.round(h/n*100)}%</td></tr>`).join('')+`<tr><td><b>All (excl. App/UX)</b></td><td><b>${tot[0]}</b></td><td><b>${Math.round(tot[1]/tot[0]*100)}%</b></td></tr>`;}
+
+let shown=25,res=[];
+function filt(){const q=$('q').value.trim().toLowerCase(),fs=$('fs').value,fc=$('fc').value,ft=$('ft').value,fi=$('fi').checked;
+ res=D.filter(d=>(fi||!d.i)&&(!fs||band(d.r)===+fs)&&(!fc||has(d.c,fc))&&(!ft||has(d.t,ft))&&(!q||d.x.toLowerCase().includes(q)));
+ shown=25;render();}
+function render(){$('cnt').textContent=`${res.length.toLocaleString()} reviews match`+(res.length?` · showing ${Math.min(shown,res.length)}`:'');
+ $('ex').innerHTML=res.slice(0,shown).map(d=>`<div class="card"><div class="meta"><span>${d.r}★</span><span>${d.s==='p'?'Play Store':'App Store'}</span><span>${esc(d.d)}</span>${d.c?d.c.split('|').map(c=>`<span class="tag">${esc(CAT[c]||c)}</span>`).join(''):''}${d.t?d.t.split('|').map(t=>`<span class="tag">${esc(TH[t]||t)}</span>`).join(''):''}${d.a?`<span class="tag ai">AI: ${esc(RS[d.a[2]]||d.a[2])}${d.a[4]==='Y'?' · went elsewhere':''}</span>`:''}</div><p>${esc(d.x)}</p></div>`).join('');
+ $('more').hidden=shown>=res.length;}
+
+const opt=(o,all)=>`<option value="">${all}</option>`+Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+$('cat').innerHTML=opt(CAT,'All core categories');$('fc').innerHTML=opt(CAT,'All categories');$('ft').innerHTML=opt(TH,'All themes');
+$('cat').addEventListener('change',bars);
+['q','fs','fc','ft','fi'].forEach(id=>$(id).addEventListener('input',filt));
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('more').addEventListener('click',()=>{shown+=25;render()});
+
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;core=D.filter(d=>!d.i);bars();opp();evalT();filt();})
+ .catch(()=>{$('cnt').textContent='Could not load the review data.'});
+}
+</script>
+</body>
+</html>
