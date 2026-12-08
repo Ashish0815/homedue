@@ -140,6 +140,7 @@ const KB={
 const CITIES={Bengaluru:{summer:3,monsoon:6,winter:12,festive:10},Mumbai:{summer:3,monsoon:6,winter:12,festive:10},'Delhi NCR':{summer:4,monsoon:7,winter:11,festive:10},Hyderabad:{summer:3,monsoon:6,winter:12,festive:10},Chennai:{summer:3,monsoon:10,winter:12,festive:10},Pune:{summer:3,monsoon:6,winter:12,festive:10},Kolkata:{summer:3,monsoon:6,winter:12,festive:10},Other:{summer:3,monsoon:6,winter:12,festive:10}};
 const SEAS={summer:'summer heat',monsoon:'monsoon',winter:'winter',festive:'festive season'};
 $('city').innerHTML=Object.keys(CITIES).map(c=>`<option>${esc(c)}</option>`).join('');
+$('td').max=(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
 const opts=Object.entries(KB).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
 $('tc').innerHTML=opts;
 
@@ -204,12 +205,27 @@ function triage({cat,problem,last}){const T=today(),kb=KB[cat]||{n:'Item'};
  const q=QUICK[cat]||{};for(const [re,tip] of Object.entries(q))if(new RegExp(re,'i').test(problem||''))return {verdict:'diy',title:'Try this first (5–15 minutes)',text:tip+' If that doesn\'t fix it, book a visit.'};
  return {verdict:'book',title:'Book a visit',text:`This needs a professional. Booking for a weekday morning usually gives more slot choice.${l?'':' Add the date to your plan once it\'s done.'}`};}
 function showTri(r){$('tout').innerHTML=`<div class="verdict ${r.verdict==='safety'?'red':''}"><b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`}
-$('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('tp').value,last:$('td').value};const r=triage(inp);addLog('check_problem',inp,r.verdict);showTri(r)});
+$('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('tp').value.trim(),last:$('td').value};
+ if(!inp.problem){showTri({verdict:'x',title:'Tell me what\'s happening',text:'Describe the problem in a few words, e.g. "AC dripping water inside".'});$('tp').focus();return}
+ if(inp.last&&parseLast(inp.last)===null){showTri({verdict:'x',title:'That date is in the future',text:'Enter the date of the last service, which can\'t be after today. Leave it empty if you don\'t know.'});return}const r=triage(inp);addLog('check_problem',inp,r.verdict);showTri(r)});
 
 /* AI agent */
 const EX='2 ACs, last serviced in March. 3 bathrooms, deep cleaned on 2 Dec. Kitchen never deep cleaned. Pest control was in August. RO filter changed about a year ago. Family with kids.';
 $('ex').addEventListener('click',()=>{$('free').value=EX;$('hh').value='kids'});
 const say=(t,ai)=>{const d=document.createElement('div');d.className='msg'+(ai?' ai':'');d.textContent=t;$('chat').appendChild(d);return d};
+const KW={ac:/\b(ac|a\.c|air ?con\w*)s?\b/i,bath:/bath ?room|toilet|washroom/i,kitchen:/kitchen/i,home:/full home|whole (home|house)|entire home|home deep/i,sofa:/sofa|carpet|couch/i,pest:/pest|cockroach|termite|bed ?bug/i,ro:/\bro\b|purifier|water filter|ro filter/i,chimney:/chimney/i,tank:/tank/i,geyser:/geyser|water heater/i};
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function localParse(t){const T=today(),out={home:{},items:[],problem:null,question:''};
+ if(/kid|child|son|daughter/i.test(t))out.home.household='kids';else if(/elder|parent|grand/i.test(t))out.home.household='elderly';else if(/\bpet|dog|cat\b/i.test(t))out.home.household='pets';
+ for(const s of t.split(/[.;\n]+/)){for(const [cat,re] of Object.entries(KW)){if(!re.test(s)||out.items.find(x=>x.cat===cat))continue;
+  if(cat==='tank'&&/ro|purifier/i.test(s))continue;
+  let last='',m;const n=(m=/(\d+)\s*(acs?|a\.c|bath|bathrooms|toilets)/i.exec(s))?+m[1]:1;
+  if(/never|not done|don.?t know|no idea/i.test(s))last='';
+  else if(m=/(\d+)\s*(day|week|month|year)s?\s*ago|a (week|month|year) ago/i.exec(s)){const k=+(m[1]||1),u=m[2]||m[3];let d=new Date(T);if(u==='day')d=addD(T,-k);else if(u==='week')d=addD(T,-7*k);else if(u==='month')d=addM(T,-k);else d=addM(T,-12*k);last=ymd(d).replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3')}
+  else if(m=/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s*(\d{4})?/i.exec(s)){const mo=MON.indexOf(m[2].toLowerCase());let y=m[3]?+m[3]:T.getFullYear();let d=new Date(y,mo,+m[1]);if(!m[3]&&d>T)d=new Date(y-1,mo,+m[1]);last=ymd(d).replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3')}
+  else if(m=/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s*(\d{4})?/i.exec(s)){const mo=MON.indexOf(m[1].toLowerCase());let y=m[2]?+m[2]:T.getFullYear();if(!m[2]&&new Date(y,mo,1)>T)y--;last=`${y}-${String(mo+1).padStart(2,'0')}`}
+  out.items.push({cat,last,count:Math.min(n,9)})}}
+ return out}
 function summary(P,q){const b=P.filter(p=>p.act==='book'),s=P.filter(p=>p.act==='soon'),w=P.filter(p=>p.act==='wait');
  const L=[];if(b.length)L.push('Book ahead now: '+b.map(p=>`${p.name} by ${fmt(p.bookBy)}`).join('; ')+'.');
  if(s.length)L.push('Coming up: '+s.map(p=>`${p.name} (~${fmt(p.due)})`).join('; ')+'. Add the reminders below.');
@@ -220,15 +236,19 @@ let busy=false,aiUsed=false;
 async function agent(){const t=$('free').value.trim();if(!t||busy)return;
  busy=true;if(!aiUsed){items=[];aiUsed=true}$('go').disabled=true;say(t,false);const out=say('Reading your home…',true);
  try{const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,today:new Date().toISOString().slice(0,10),city:$('city').value,household:$('hh').value})});
-  const j=await r.json();if(!r.ok)throw new Error(j.error||'failed');
-  addLog('extract_home',{chars:t.length},{items:(j.items||[]).length,problem:!!j.problem});
+  let j;try{j=await r.json()}catch(e){j={}}
+  if(!r.ok){addLog('extract_home',{chars:t.length},'AI error: '+(j.error||r.status));j=localParse(t);j.question=(j.question||'')+(j.items.length?'':' ');j.offline=j.error||true}
+  else addLog('extract_home',{chars:t.length},{items:(j.items||[]).length,problem:!!j.problem});
   if(j.home){const i={};if(j.home.city&&CITIES[j.home.city]){$('city').value=j.home.city;i.city=j.home.city}if(j.home.household&&['std','kids','elderly','pets'].includes(j.home.household)){$('hh').value=j.home.household;i.household=j.home.household}if(Object.keys(i).length)addLog('set_home',i,'ok')}
   const ok=[];for(const it of j.items||[]){if(!KB[it.cat])continue;const v={cat:it.cat,last:/^\d{4}-\d{2}(-\d{2})?$/.test(it.last||'')?it.last:'',count:Math.min(Math.max(+it.count||1,1),9)};const ex=items.find(x=>x.cat===v.cat);ex?Object.assign(ex,v):items.push(v);ok.push(v.cat)}
   if(ok.length)addLog('add_items',{items:ok},ok);
   const P=render();addLog('build_plan',{},P.map(p=>p.name+':'+p.act));
   if(j.problem&&KB[j.problem.cat]){const tr=triage({cat:j.problem.cat,problem:j.problem.problem||'',last:j.problem.last||''});addLog('check_problem',j.problem,tr.verdict);showTri(tr);$('tc').value=j.problem.cat;$('tp').value=j.problem.problem||''}
-  out.textContent=summary(P,j.question);
- }catch(e){out.textContent='The AI step is unavailable right now. Use the Quick form tab; the plan rules are the same.';addLog('extract_home',{},'error')}
+  out.textContent=(j.offline?'(AI is offline, so I read this with simple rules. Check the plan.)\n':'')+summary(P,j.question);
+ }catch(e){const j=localParse(t);addLog('local_parse',{chars:t.length},{items:j.items.length});
+  for(const v of j.items){const ex=items.find(x=>x.cat===v.cat);ex?Object.assign(ex,v):items.push(v)}
+  if(j.home.household)$('hh').value=j.home.household;const P=render();addLog('build_plan',{},P.map(p=>p.name+':'+p.act));
+  out.textContent='(AI is offline, so I read this with simple rules. Check the plan.)\n'+summary(P,'')}
  busy=false;$('go').disabled=false;}
 $('go').addEventListener('click',agent);
 
