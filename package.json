@@ -1,0 +1,6 @@
+{
+  "name": "homedue",
+  "private": true,
+  "type": "module",
+  "description": "HomeDue: student concept for an Urban Company repeat-booking case study"
+}
