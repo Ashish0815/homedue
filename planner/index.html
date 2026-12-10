@@ -57,6 +57,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     <div class="card" style="margin-top:12px">
       <b style="font-size:15px">How was the service?</b>
       <div id="stars" style="display:flex;gap:6px;margin-top:8px" role="group" aria-label="Rate the service"></div>
+      <button class="btn pri" id="rateGo" type="button" hidden style="margin-top:10px;min-height:44px">Submit rating</button><p id="rateDone" role="status" hidden style="margin:10px 0 0;font-size:14px;color:#067647">Thanks for rating! (Prototype: the rating is not sent anywhere.)</p>
     </div>
     <div id="hdCard" style="margin-top:14px;background:var(--vl);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
       <span style="font-size:12px;font-weight:700;color:var(--vd)">NEW · HOMEDUE</span>
@@ -87,6 +88,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     <label class="fl" style="margin-top:14px">Tell me about the rest of your home
       <textarea id="free" placeholder="e.g. 3 bathrooms, deep cleaned in October. Kitchen never deep cleaned. Pest control was in August. RO filter changed a year ago."></textarea></label>
     <button class="btn ghost" id="ex" type="button" style="margin-top:8px;min-height:44px">Use an example</button>
+    <p id="needOne" role="alert" hidden style="color:#b42318;font-size:14px;margin:8px 0 0">Tell me about at least one service (or tap "Use an example") to build your plan.</p>
     <div id="chat" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
     <details style="margin-top:14px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Prefer a form? Add items one by one</summary>
       <div id="items"></div><button class="btn ghost" id="add" type="button" style="margin-top:8px;min-height:44px">Add item</button>
@@ -210,7 +212,8 @@ $('oDate').textContent=fmt(ORDER_DATE);$('fo').textContent=fmt(ORDER_DATE);
 $('city').innerHTML=Object.keys(CITIES).map(c=>`<option>${esc(c)}</option>`).join('');
 {const p=decide({cat:'ac',last:iso(ORDER_DATE),count:2});$('oG').textContent='till '+fmtS(addD(ORDER_DATE,90));$('oN').textContent=p.act==='wait'?'~'+p.due.toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'book by '+fmtS(p.bookBy)}
 let rating=0;const drawStars=()=>{$('stars').innerHTML=[1,2,3,4,5].map(i=>`<button class="star" type="button" data-r="${i}" aria-label="${i} star${i>1?'s':''}"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="${i<=rating?'#6e42e5':'#e6e6eb'}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>`).join('')};
-drawStars();$('stars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){rating=+b.dataset.r;drawStars()}});
+drawStars();$('stars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b&&$('rateDone').hidden){rating=+b.dataset.r;drawStars();$('rateGo').hidden=false}});
+$('rateGo').addEventListener('click',()=>{$('rateGo').hidden=true;$('rateDone').hidden=false;$('stars').querySelectorAll('button').forEach(x=>x.disabled=true);addLog('rate_service',{stars:rating},'thanked (nothing sent)')});
 $('toSetup').addEventListener('click',()=>{items=[{cat:'ac',last:iso(ORDER_DATE),count:2,src:'order'}];$('fromOrder').hidden=false;$('city').value='Bengaluru';addLog('import_from_order',{service:'AC service',count:2,date:iso(ORDER_DATE)},'added');formRows();go('setup')});
 $('toSetupBlank').addEventListener('click',()=>{items=[];$('fromOrder').hidden=true;formRows();go('setup')});
 $('notNow').addEventListener('click',()=>{$('hdCard').hidden=true;$('hdOff').hidden=false;$('toSetup').hidden=true;$('notNow').hidden=true;addLog('dismiss_offer',{},'customer chose Not now')});
@@ -219,13 +222,14 @@ $('hdUndo').addEventListener('click',()=>{$('hdCard').hidden=false;$('hdOff').hi
 /* form */
 const opts=Object.entries(KB).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');$('tc').innerHTML=opts;
 $('td').max=iso(today());
-function formRows(){$('items').innerHTML=items.map((it,i)=>`<div class="frow"><label class="fl">Item<select data-i="${i}" data-k="cat">${opts}</select></label><label class="fl">Last done<input type="month" max="${iso(today()).slice(0,7)}" data-i="${i}" data-k="last" value="${esc((it.last||'').slice(0,7))}"></label><label class="fl">Count<input type="number" min="1" max="9" data-i="${i}" data-k="count" value="${it.count||1}"></label><button type="button" data-del="${i}" aria-label="Remove item">✕</button></div>`).join('');items.forEach((it,i)=>{$('items').querySelector(`select[data-i="${i}"]`).value=it.cat})}
+function formRows(){$('items').innerHTML=items.map((it,i)=>`<div class="frow"><label class="fl">Item<select data-i="${i}" data-k="cat">${opts}</select></label><label class="fl">Last done<input type="month" max="${iso(today()).slice(0,7)}" data-i="${i}" data-k="last" value="${esc((it.last||'').slice(0,7))}"></label><label class="fl">Count<input type="number" min="1" max="9" data-i="${i}" data-k="count" value="${it.count||1}"></label>${it.src==='order'?'<span class="small" style="align-self:center;font-size:12px;color:#067647;white-space:nowrap">From booking</span>':`<button type="button" data-del="${i}" aria-label="Remove item">✕</button>`}</div>`).join('');items.forEach((it,i)=>{const r=$('items').querySelectorAll('.frow')[i];r.querySelector('select').value=it.cat;if(it.src==='order')r.querySelectorAll('select,input').forEach(x=>x.disabled=true);else r.querySelectorAll('option').forEach(o=>{if(items.some(x=>x.src==='order'&&x.cat===o.value))o.disabled=true})})}
 $('items').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.k)return;items[i][t.dataset.k]=t.dataset.k==='count'?+t.value:t.value;items[i].src='form'});
-$('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(+d,1);formRows()}});
-$('add').addEventListener('click',()=>{items.push({cat:'bath',last:'',count:1,src:'form'});formRows()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){items.splice(+b.dataset.del,1);formRows()}});
+$('add').addEventListener('click',()=>{items.push({cat:Object.keys(KB).find(k=>!items.some(x=>x.cat===k))||'bath',last:'',count:1,src:'form'});formRows()});
 let hhTouched=false,cityTouched=false;$('city').addEventListener('change',()=>{cityTouched=true});$('hh').addEventListener('change',()=>{hhTouched=true});
 const EXT={"std": "2 bathrooms, deep cleaned in September. Kitchen never deep cleaned. Water purifier serviced in June.", "kids": "3 bathrooms, deep cleaned last month. Kitchen deep cleaned in September. Pest control was in October. RO filter changed about a year ago.", "elderly": "2 bathrooms cleaned in October. Geyser serviced last winter. Water tank cleaned in May. Pest control in August.", "pets": "2 bathrooms deep cleaned last month. Sofa and carpet cleaned in July because of the dog. Pest control for ticks and fleas in September. Kitchen deep cleaned in October."};const exText=()=>EXT[$('hh').value]||EXT.kids;
-const exSync=()=>{const has=$('free').value.trim().length>0;$('ex').textContent=has?'Done':'Use an example';$('ex').className='btn '+(has?'pri':'ghost')};let exFilled=false;$('free').addEventListener('input',()=>{exFilled=false;exSync()});
+const exSync=()=>{const has=$('free').value.trim().length>0;$('ex').textContent=has?'Done':'Use an example';$('ex').className='btn '+(has?'pri':'ghost')};let exFilled=false;$('free').addEventListener('input',()=>{$('needOne').hidden=true});
+$('free').addEventListener('input',()=>{exFilled=false;exSync()});
 $('free').placeholder='e.g. '+exText();
 $('hh').addEventListener('change',()=>{$('free').placeholder='e.g. '+exText();if(exFilled){$('free').value=exText();exSync()}});
 $('ex').addEventListener('click',e=>{if($('free').value.trim()){e.stopImmediatePropagation();$('free').blur();build();return}setTimeout(exSync);exFilled=true;$('free').value=exText()});
@@ -266,7 +270,7 @@ function merge(list){items=items.filter(x=>x.src!=='text');for(const it of list)
 
 /* agent: AI reads words → fixed rules plan */
 let busy=false;
-async function build(){if(busy)return;const t=$('free').value.trim();busy=true;$('go').disabled=true;$('go').textContent='Building…';
+async function build(){if(busy)return;const t=$('free').value.trim();if(!t&&!items.length){$('needOne').hidden=false;$('free').focus();return}$('needOne').hidden=true;busy=true;$('go').disabled=true;$('go').textContent='Building…';
  let note='',q='';
  if(t){let j=null;
   try{const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,today:iso(today()),city:$('city').value,household:$('hh').value,known:items.filter(i=>i.last).map(i=>KB[i.cat].n+' (last done '+i.last+')')})});
