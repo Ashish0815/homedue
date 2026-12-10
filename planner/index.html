@@ -90,7 +90,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     <button class="btn ghost" id="ex" type="button" style="margin-top:8px;min-height:44px">Use an example</button>
     <p id="needOne" role="alert" hidden style="color:#b42318;font-size:14px;margin:8px 0 0">Tell me about at least one service (or tap "Use an example") to build your plan.</p>
     <div id="chat" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
-    <details style="margin-top:14px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Prefer a form? Add items one by one</summary>
+    <details style="margin-top:14px"><summary class="tog">Prefer a form? Add items one by one</summary>
       <div id="items"></div><button class="btn ghost" id="add" type="button" style="margin-top:8px;min-height:44px">Add item</button>
     </details>
   </div>
@@ -128,7 +128,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
   <div class="scr">
     <p style="font-size:15px;margin-top:0">Each date comes from fixed rules: when it was last done, how often homes like yours usually need it, and the season in your city. The AI only reads what you typed.</p>
     <div id="why" style="display:flex;flex-direction:column;gap:8px"></div>
-    <details style="margin-top:18px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">For reviewers: the agent's step-by-step log</summary>
+    <details style="margin-top:18px"><summary class="tog">For reviewers: the agent's step-by-step log</summary>
       <p class="small">Every tool the agent called, in order. Used to check it picks the right tool at the right moment.</p>
       <div id="log" style="display:flex;flex-direction:column;gap:6px"></div>
     </details>
@@ -147,6 +147,10 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 .it a{display:inline-flex;align-items:center;min-height:40px;margin-top:6px;font-size:14px;font-weight:700;color:var(--v);text-decoration:none}
 .msg{border-radius:12px;padding:10px 12px;font-size:14px;background:var(--pan);white-space:pre-line}
 .verdict{border-radius:14px;padding:14px;background:var(--vl)}.verdict.red{background:var(--redl);color:#5c130d}
+.tog{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:0 14px;border:1px solid var(--rule);border-radius:12px;font-size:14.5px;font-weight:600;color:var(--v)}
+.tog::-webkit-details-marker{display:none}
+.tog::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
+details[open]>.tog::after{transform:rotate(-135deg);margin-top:4px}
 .frow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 56px 44px;gap:6px;align-items:end;margin-top:8px}
 .frow button{min-height:48px;border:1px solid var(--rule);border-radius:12px;background:#fff}
 .lg{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--pan);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
@@ -222,7 +226,7 @@ $('hdUndo').addEventListener('click',()=>{$('hdCard').hidden=false;$('hdOff').hi
 /* form */
 const opts=Object.entries(KB).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');$('tc').innerHTML=opts;
 $('td').max=iso(today());
-function formRows(){$('items').innerHTML=items.map((it,i)=>`<div class="frow"><label class="fl">Item<select data-i="${i}" data-k="cat">${opts}</select></label><label class="fl">Last done<input type="month" max="${iso(today()).slice(0,7)}" data-i="${i}" data-k="last" value="${esc((it.last||'').slice(0,7))}"></label><label class="fl">Count<input type="number" min="1" max="9" data-i="${i}" data-k="count" value="${it.count||1}"></label>${it.src==='order'?'<span class="small" style="align-self:center;font-size:12px;color:#067647;white-space:nowrap">From booking</span>':`<button type="button" data-del="${i}" aria-label="Remove item">✕</button>`}</div>`).join('');items.forEach((it,i)=>{const r=$('items').querySelectorAll('.frow')[i];r.querySelector('select').value=it.cat;if(it.src==='order')r.querySelectorAll('select,input').forEach(x=>x.disabled=true);else r.querySelectorAll('option').forEach(o=>{if(items.some(x=>x.src==='order'&&x.cat===o.value))o.disabled=true})})}
+function formRows(){$('items').innerHTML=items.map((it,i)=>`<div class="frow"><label class="fl">Item<select data-i="${i}" data-k="cat">${opts}</select></label><label class="fl">Last done<input type="month" max="${iso(today()).slice(0,7)}" data-i="${i}" data-k="last" value="${esc((it.last||'').slice(0,7))}"></label><label class="fl">Count<input type="number" min="1" max="9" data-i="${i}" data-k="count" value="${it.count||1}"></label>${it.src==='order'?'<span role="img" aria-label="From your booking, cannot be removed" title="From your booking" style="min-height:48px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule);border-radius:12px;background:#f3f3f6;font-size:16px">🔒</span>':`<button type="button" data-del="${i}" aria-label="Remove item">✕</button>`}</div>`).join('');items.forEach((it,i)=>{const r=$('items').querySelectorAll('.frow')[i];r.querySelector('select').value=it.cat;if(it.src==='order')r.querySelectorAll('select,input').forEach(x=>x.disabled=true);else r.querySelectorAll('option').forEach(o=>{if(items.some(x=>x.src==='order'&&x.cat===o.value))o.disabled=true})})}
 $('items').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.k)return;items[i][t.dataset.k]=t.dataset.k==='count'?+t.value:t.value;items[i].src='form'});
 $('items').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){items.splice(+b.dataset.del,1);formRows()}});
 $('add').addEventListener('click',()=>{items.push({cat:Object.keys(KB).find(k=>!items.some(x=>x.cat===k))||'bath',last:'',count:1,src:'form'});formRows()});
@@ -266,7 +270,7 @@ function localParse(t){const T=today(),out={home:{},items:[],problem:null,questi
  return out}
 
 function merge(list){items=items.filter(x=>x.src!=='text');for(const it of list){if(!KB[it.cat])continue;const v={cat:it.cat,last:/^\d{4}-\d{2}(-\d{2})?$/.test(it.last||'')?it.last:'',count:Math.min(Math.max(+it.count||1,1),9),src:'text'};const ex=items.find(x=>x.cat===v.cat);
-  if(ex){if(ex.src==='order'&&(!v.last||v.last<ex.last)){if(+it.count>1)ex.count=v.count;continue}Object.assign(ex,v)}else items.push(v)}}
+  if(ex){if(ex.src==='order'){if(+it.count>1)ex.count=v.count;continue}Object.assign(ex,v)}else items.push(v)}}
 
 /* agent: AI reads words → fixed rules plan */
 let busy=false;
@@ -309,7 +313,7 @@ $('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('t
 /* start */
 formRows();
 const h=(location.hash||'').slice(1);let saved=null;try{saved=JSON.parse(localStorage.getItem('homedue2')||'null')}catch(e){}
-if(['plan','problem','log','setup'].includes(h)&&saved&&Array.isArray(saved.items)&&saved.items.length){items=saved.items;if(CITIES[saved.city])$('city').value=saved.city;if(saved.hh)$('hh').value=saved.hh;$('free').placeholder='e.g. '+exText();$('fromOrder').hidden=!saved.fromOrder;formRows();render();if(saved.msg){$('aiMsg').textContent=saved.msg;$('aiMsg').hidden=false}addLog('restore_after_refresh',{items:items.length},'ok');go(h)}
+if(['plan','problem','log','setup'].includes(h)&&saved&&Array.isArray(saved.items)&&saved.items.length){items=saved.items;if(saved.fromOrder){const a=items.find(x=>x.cat==='ac');if(a){a.src='order';a.last=iso(ORDER_DATE);a.count=Math.max(+a.count||1,2)}else items.unshift({cat:'ac',last:iso(ORDER_DATE),count:2,src:'order'})}if(CITIES[saved.city])$('city').value=saved.city;if(saved.hh)$('hh').value=saved.hh;$('free').placeholder='e.g. '+exText();$('fromOrder').hidden=!saved.fromOrder;formRows();render();if(saved.msg){$('aiMsg').textContent=saved.msg;$('aiMsg').hidden=false}addLog('restore_after_refresh',{items:items.length},'ok');go(h)}
 else if(h==='setup'){$('fromOrder').hidden=true;go('setup')}else go('order');
 }
 </script>
