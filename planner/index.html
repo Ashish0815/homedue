@@ -86,7 +86,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     </div>
     <label class="fl" style="margin-top:14px">Tell me about the rest of your home
       <textarea id="free" placeholder="e.g. 3 bathrooms, deep cleaned in October. Kitchen never deep cleaned. Pest control was in August. RO filter changed a year ago."></textarea></label>
-    <button class="btn ghost" id="ex" type="button" style="margin-top:8px;min-height:44px">Use an example text</button>
+    <button class="btn ghost" id="ex" type="button" style="margin-top:8px;min-height:44px">Use an example</button>
     <div id="chat" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
     <details style="margin-top:14px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Prefer a form? Add items one by one</summary>
       <div id="items"></div><button class="btn ghost" id="add" type="button" style="margin-top:8px;min-height:44px">Add item</button>
@@ -124,8 +124,12 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 <section id="s-log" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
   <div class="bar"><button class="icon" data-go="plan" aria-label="Back" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Why these dates?</h1></div>
   <div class="scr">
-    <p class="small">Every step the agent took, in order. The AI only reads your words; fixed rules set every date, season and guarantee.</p>
-    <div id="log" style="display:flex;flex-direction:column;gap:6px"></div>
+    <p style="font-size:15px;margin-top:0">Each date comes from fixed rules: when it was last done, how often homes like yours usually need it, and the season in your city. The AI only reads what you typed.</p>
+    <div id="why" style="display:flex;flex-direction:column;gap:8px"></div>
+    <details style="margin-top:18px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">For reviewers: the agent's step-by-step log</summary>
+      <p class="small">Every tool the agent called, in order. Used to check it picks the right tool at the right moment.</p>
+      <div id="log" style="display:flex;flex-direction:column;gap:6px"></div>
+    </details>
     <p class="small" style="margin-top:16px">Service intervals are typical guidance for Indian homes. Guarantee periods are shown only where published (e.g. 90 days on AC service, up to 30 days on repairs on Urban Company's public pages). HomeDue never books, messages or logs in to anything.</p>
   </div>
 </section>
@@ -184,7 +188,7 @@ function decide(it){const kb=KB[it.cat];if(!kb)return null;const hh=$('hh').valu
   if(kb.season){let a=new Date(T.getFullYear(),city[kb.season]-1,1);if(a<=T)a=new Date(T.getFullYear()+1,city[kb.season]-1,1);const pre=addD(a,-kb.lead);
    if(kb.sOnly){
     if(base<=pre){if(base<T&&(pre-T)/864e5<=120){due=pre;why=`Not needed in the off-season; get it done just before the ${SEAS[kb.season]} (from ${fmtS(a)}), when slots get scarce.`}}
-    else if((pre-last)/864e5>=mo*15){due=pre;why=`Get it done before the ${SEAS[kb.season]} (from ${fmtS(a)}), when demand and slot waits peak.`}}
+    else if((pre-last)/864e5>=mo*23){due=pre;why=`Get it done before the ${SEAS[kb.season]} (from ${fmtS(a)}), when demand and slot waits peak.`}}
    else if(base>a&&(a-last)/864e5>60){due=pre;why=`Get it done before the ${SEAS[kb.season]} (from ${fmtS(a)}), when slots get scarce.`}}}
  const bookBy=addD(due,-kb.lead),days=Math.round((due-T)/864e5);
  let g=null;if(last&&kb.g){const end=addD(last,kb.g);if(end>=T)g=end}
@@ -198,7 +202,7 @@ let items=[];const log=[];
 const ORDER_DATE=addD(today(),-6);
 function addLog(t,inp,out){log.push(`${new Date().toLocaleTimeString()} · ${t}(${JSON.stringify(inp)}) → ${JSON.stringify(out).slice(0,180)}`);$('log').innerHTML=log.map(l=>`<div class="lg">${esc(l)}</div>`).join('')}
 const SCR=['order','setup','plan','problem','log'];
-function go(s){SCR.forEach(k=>$('s-'+k).hidden=k!==s);if(s==='problem'&&!$('tp').value&&items[0]){$('tc').value=items[0].cat;$('tc').dispatchEvent(new Event('change'))}const sc=$('s-'+s).querySelector('.scr');if(sc)sc.scrollTop=0;try{history.replaceState(null,'','#'+s)}catch(e){}}
+function go(s){SCR.forEach(k=>$('s-'+k).hidden=k!==s);if(s==='setup'&&typeof exSync==='function')exSync();if(s==='problem'&&!$('tp').value&&items[0]){$('tc').value=items[0].cat;$('tc').dispatchEvent(new Event('change'))}const sc=$('s-'+s).querySelector('.scr');if(sc)sc.scrollTop=0;try{history.replaceState(null,'','#'+s)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
 /* order screen */
@@ -220,14 +224,17 @@ $('items').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!t.da
 $('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(+d,1);formRows()}});
 $('add').addEventListener('click',()=>{items.push({cat:'bath',last:'',count:1,src:'form'});formRows()});
 let hhTouched=false,cityTouched=false;$('city').addEventListener('change',()=>{cityTouched=true});$('hh').addEventListener('change',()=>{hhTouched=true});
-const exSync=()=>{$('ex').hidden=$('free').value.trim().length>0&&!exFilled};let exFilled=false;$('free').addEventListener('input',()=>{exFilled=false;exSync()});
-$('ex').addEventListener('click',()=>{exFilled=true;setTimeout(exSync);$('free').value='3 bathrooms, deep cleaned last month. Kitchen deep cleaned in September. Pest control was in October. RO filter changed about a year ago.'});
+const EXT={"std": "2 bathrooms, deep cleaned in September. Kitchen never deep cleaned. Water purifier serviced in June.", "kids": "3 bathrooms, deep cleaned last month. Kitchen deep cleaned in September. Pest control was in October. RO filter changed about a year ago.", "elderly": "2 bathrooms cleaned in October. Geyser serviced last winter. Water tank cleaned in May. Pest control in August.", "pets": "2 bathrooms deep cleaned last month. Sofa and carpet cleaned in July because of the dog. Pest control for ticks and fleas in September. Kitchen deep cleaned in October."};const exText=()=>EXT[$('hh').value]||EXT.kids;
+const exSync=()=>{const has=$('free').value.trim().length>0;$('ex').textContent=has?'Done':'Use an example';$('ex').className='btn '+(has?'pri':'ghost')};let exFilled=false;$('free').addEventListener('input',()=>{exFilled=false;exSync()});
+$('hh').addEventListener('change',()=>{$('free').placeholder='e.g. '+exText();if(exFilled){$('free').value=exText();exSync()}});
+$('ex').addEventListener('click',e=>{if($('free').value.trim()){e.stopImmediatePropagation();$('free').blur();build();return}setTimeout(exSync);exFilled=true;$('free').value=exText()});
 
 /* plan */
 function render(){const P=items.map(decide).filter(Boolean).sort((a,b)=>a.due-b.due);
  $('pSub').textContent=`${$('city').value} · ${$('hh').selectedOptions[0].text}`;
  if(!P.length){$('sum').innerHTML='';$('plan').innerHTML='<div class="card small" style="margin-top:12px;text-align:center">No items yet. Go back and tell me about your home.</div>';return P}
  const n={book:0,soon:0,wait:0};P.forEach(p=>n[p.act]++);
+ $('why').innerHTML=P.map(p=>`<div class="card" style="padding:12px 14px"><b style="font-size:15px">${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><p style="font-size:14px;margin:4px 0 0;color:#3a3a44">${p.last?`Last done ${esc(fmt(p.last))}. `:'No date given, so treated as due now. '}${esc(p.why)} ${p.act==='wait'?`Next due around ${esc(fmt(p.due))}: nothing to book yet.`:`Due around ${esc(fmt(p.due))}, so book by ${esc(fmt(p.bookBy))}.`}${p.g?` Under guarantee until ${esc(fmt(p.g))}.`:''}</p></div>`).join('');
  $('sum').innerHTML=`<div class="sumc" style="background:var(--ambl)"><b>${n.book}</b><span style="color:var(--amb)">book ahead</span></div><div class="sumc" style="background:var(--vl)"><b>${n.soon}</b><span style="color:#4423a8">coming up</span></div><div class="sumc" style="background:var(--grnl)"><b>${n.wait}</b><span style="color:var(--grn)">not due yet</span></div>`;
  const G=[['book','BOOK AHEAD NOW','var(--amb)'],['soon','COMING UP · SET A REMINDER','#4423a8'],['wait','NOT DUE YET · NOTHING TO BOOK','var(--grn)']];
  $('plan').innerHTML=G.filter(([k])=>n[k]).map(([k,t,c])=>`<h3 style="color:${c}">${t}</h3>`+P.filter(p=>p.act===k).map(p=>`<div class="it ${k}"><div class="top"><b>${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><span class="when" style="color:${c}">${k==='wait'?'~'+fmtS(p.due):p.days<0?'Overdue':'Book by '+fmtS(p.bookBy)}</span></div><p>${esc(p.why)}${p.last?` Last done ${fmt(p.last)}.`:''}</p>${k!=='book'?`<p><b>Meanwhile:</b> ${esc(p.diy)}</p>`:''}${p.g?`<div class="gu">Under the ${KB[p.cat].g}-day guarantee until ${fmt(p.g)}. If something's wrong, raise it in the app, not with a direct call.</div>`:''}${k!=='wait'?`<a href="${esc(gcal(p))}" target="_blank" rel="noopener">+ Add reminder to calendar</a>`:''}</div>`).join('')).join('');
