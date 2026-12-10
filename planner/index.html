@@ -151,6 +151,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 .tog::-webkit-details-marker{display:none}
 .tog::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .15s}
 details[open]>.tog::after{transform:rotate(-135deg);margin-top:4px}
+.it a.bk{display:flex;justify-content:center;min-height:44px;margin-top:10px;border-radius:12px;background:var(--v);color:#fff;font-size:15px}
 .frow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 56px 44px;gap:6px;align-items:end;margin-top:8px}
 .frow button{min-height:48px;border:1px solid var(--rule);border-radius:12px;background:#fff}
 .lg{font:12.5px/1.4 ui-monospace,Menlo,monospace;background:var(--pan);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
@@ -203,7 +204,7 @@ function decide(it){const kb=KB[it.cat];if(!kb)return null;const hh=$('hh').valu
 
 function ics(p){const d=p.bookBy;return '/api/ics?'+new URLSearchParams({t:`Book ${p.name}${p.count>1?' ×'+p.count:''}`,d:ymd(d),x:`HomeDue reminder: ${p.name} is due around ${fmt(p.due)}. Booking now gives you a better choice of slots. ${p.why}`})}
 const APPLE=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-function calLinks(p){const g=`<a href="${esc(gcal(p))}" target="_blank" rel="noopener"`,i=`<a href="${esc(ics(p))}"`;
+function calLinks(p){const g=`<a data-out="calendar" href="${esc(gcal(p))}" target="_blank" rel="noopener"`,i=`<a data-out="calendar" href="${esc(ics(p))}"`;
  return APPLE?`${i}>+ Add reminder to calendar</a><span class="small" style="display:block;margin-top:2px">or ${g} style="font-weight:500">use Google Calendar</a></span>`
   :`${g}>+ Add reminder to calendar</a><span class="small" style="display:block;margin-top:2px">or ${i} style="font-weight:500">use another calendar app (.ics)</a></span>`}
 function gcal(p){const d=p.bookBy;const q=new URLSearchParams({action:'TEMPLATE',text:`Book ${p.name}${p.count>1?' ×'+p.count:''}`,dates:`${ymd(d)}/${ymd(addD(d,1))}`,details:`HomeDue reminder: ${p.name} is due around ${fmt(p.due)}. Booking now gives you a better choice of slots. ${p.why}`});return 'https://calendar.google.com/calendar/render?'+q}
@@ -251,7 +252,7 @@ function render(){const P=items.map(decide).filter(Boolean).sort((a,b)=>a.due-b.
  $('why').innerHTML=P.map(p=>`<div class="card" style="padding:12px 14px"><b style="font-size:15px">${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><p style="font-size:14px;margin:4px 0 0;color:#3a3a44">${p.last?`Last done ${esc(fmt(p.last))}. `:'No date given, so treated as due now. '}${esc(p.why)} ${p.act==='wait'?`Next due around ${esc(fmt(p.due))}: nothing to book yet.`:`Due around ${esc(fmt(p.due))}, so book by ${esc(fmt(p.bookBy))}.`}${p.g?` Under guarantee until ${esc(fmt(p.g))}.`:''}</p></div>`).join('');
  $('sum').innerHTML=`<div class="sumc" style="background:var(--ambl)"><b>${n.book}</b><span style="color:var(--amb)">book ahead</span></div><div class="sumc" style="background:var(--vl)"><b>${n.soon}</b><span style="color:#4423a8">coming up</span></div><div class="sumc" style="background:var(--grnl)"><b>${n.wait}</b><span style="color:var(--grn)">not due yet</span></div>`;
  const G=[['book','BOOK AHEAD NOW','var(--amb)'],['soon','COMING UP · SET A REMINDER','#4423a8'],['wait','NOT DUE YET · NOTHING TO BOOK','var(--grn)']];
- $('plan').innerHTML=G.filter(([k])=>n[k]).map(([k,t,c])=>`<h3 style="color:${c}">${t}</h3>`+P.filter(p=>p.act===k).map(p=>`<div class="it ${k}"><div class="top"><b>${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><span class="when" style="color:${c}">${k==='wait'?'~'+fmtS(p.due):p.days<0?'Overdue':'Book by '+fmtS(p.bookBy)}</span></div><p>${esc(p.why)}${p.last?` Last done ${fmt(p.last)}.`:''}</p>${k!=='book'?`<p><b>Meanwhile:</b> ${esc(p.diy)}</p>`:''}${p.g?`<div class="gu">Under the ${KB[p.cat].g}-day guarantee until ${fmt(p.g)}. If something's wrong, raise it in the app, not with a direct call.</div>`:''}${k!=='wait'?calLinks(p):''}</div>`).join('')).join('');
+ $('plan').innerHTML=G.filter(([k])=>n[k]).map(([k,t,c])=>`<h3 style="color:${c}">${t}</h3>`+P.filter(p=>p.act===k).map(p=>`<div class="it ${k}"><div class="top"><b>${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><span class="when" style="color:${c}">${k==='wait'?'~'+fmtS(p.due):p.days<0?'Overdue':'Book by '+fmtS(p.bookBy)}</span></div><p>${esc(p.why)}${p.last?` Last done ${fmt(p.last)}.`:''}</p>${k!=='book'?`<p><b>Meanwhile:</b> ${esc(p.diy)}</p>`:''}${p.g?`<div class="gu">Under the ${KB[p.cat].g}-day guarantee until ${fmt(p.g)}. If something's wrong, raise it in the app, not with a direct call.</div>`:''}${k!=='wait'?`<a class="bk" data-out="book" data-cat="${p.cat}" href="https://www.urbancompany.com/" target="_blank" rel="noopener">Book in Urban Company ↗</a><span class="small" style="display:block;margin-top:4px">You choose the slot and pay in Urban Company. HomeDue books nothing.</span>`+calLinks(p):''}</div>`).join('')).join('');
  try{localStorage.setItem('homedue2',JSON.stringify({items,city:$('city').value,hh:$('hh').value,msg:$('aiMsg').textContent,fromOrder:!$('fromOrder').hidden}))}catch(e){}
  return P}
 function summary(P,q){const b=P.filter(p=>p.act==='book'),s=P.filter(p=>p.act==='soon'),w=P.filter(p=>p.act==='wait'),L=[];
@@ -317,7 +318,8 @@ $('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('t
 
 /* start */
 formRows();
-const h=(location.hash||'').slice(1);let saved=null;try{saved=JSON.parse(localStorage.getItem('homedue2')||'null')}catch(e){}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-out]');if(!a)return;try{localStorage.setItem('hdOut',String(Date.now()))}catch(_){}addLog(a.dataset.out==='book'?'open_booking':'add_to_calendar',{item:a.dataset.cat||''},'customer left to '+(a.dataset.out==='book'?'Urban Company':'calendar'))});
+let h=(location.hash||'').slice(1);try{const o=+(localStorage.getItem('hdOut')||0);if(o&&Date.now()-o<36e5&&(!h||h==='order'))h='plan';localStorage.removeItem('hdOut')}catch(e){}let saved=null;try{saved=JSON.parse(localStorage.getItem('homedue2')||'null')}catch(e){}
 if(['plan','problem','log','setup'].includes(h)&&saved&&Array.isArray(saved.items)&&saved.items.length){items=saved.items;if(saved.fromOrder){const a=items.find(x=>x.cat==='ac');if(a){a.src='order';a.last=iso(ORDER_DATE);a.count=Math.max(+a.count||1,2)}else items.unshift({cat:'ac',last:iso(ORDER_DATE),count:2,src:'order'})}if(CITIES[saved.city])$('city').value=saved.city;if(saved.hh)$('hh').value=saved.hh;$('free').placeholder='e.g. '+exText();$('fromOrder').hidden=!saved.fromOrder;formRows();render();if(saved.msg){$('aiMsg').textContent=saved.msg;$('aiMsg').hidden=false}addLog('restore_after_refresh',{items:items.length},'ok');go(h)}
 else if(h==='setup'){$('fromOrder').hidden=true;go('setup')}else go('order');
 }
