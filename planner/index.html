@@ -226,6 +226,7 @@ $('add').addEventListener('click',()=>{items.push({cat:'bath',last:'',count:1,sr
 let hhTouched=false,cityTouched=false;$('city').addEventListener('change',()=>{cityTouched=true});$('hh').addEventListener('change',()=>{hhTouched=true});
 const EXT={"std": "2 bathrooms, deep cleaned in September. Kitchen never deep cleaned. Water purifier serviced in June.", "kids": "3 bathrooms, deep cleaned last month. Kitchen deep cleaned in September. Pest control was in October. RO filter changed about a year ago.", "elderly": "2 bathrooms cleaned in October. Geyser serviced last winter. Water tank cleaned in May. Pest control in August.", "pets": "2 bathrooms deep cleaned last month. Sofa and carpet cleaned in July because of the dog. Pest control for ticks and fleas in September. Kitchen deep cleaned in October."};const exText=()=>EXT[$('hh').value]||EXT.kids;
 const exSync=()=>{const has=$('free').value.trim().length>0;$('ex').textContent=has?'Done':'Use an example';$('ex').className='btn '+(has?'pri':'ghost')};let exFilled=false;$('free').addEventListener('input',()=>{exFilled=false;exSync()});
+$('free').placeholder='e.g. '+exText();
 $('hh').addEventListener('change',()=>{$('free').placeholder='e.g. '+exText();if(exFilled){$('free').value=exText();exSync()}});
 $('ex').addEventListener('click',e=>{if($('free').value.trim()){e.stopImmediatePropagation();$('free').blur();build();return}setTimeout(exSync);exFilled=true;$('free').value=exText()});
 
@@ -261,7 +262,7 @@ function localParse(t){const T=today(),out={home:{},items:[],problem:null,questi
  return out}
 
 function merge(list){items=items.filter(x=>x.src!=='text');for(const it of list){if(!KB[it.cat])continue;const v={cat:it.cat,last:/^\d{4}-\d{2}(-\d{2})?$/.test(it.last||'')?it.last:'',count:Math.min(Math.max(+it.count||1,1),9),src:'text'};const ex=items.find(x=>x.cat===v.cat);
-  if(ex){if(ex.src==='order'&&(!v.last||v.last<ex.last)){if(it.count)ex.count=v.count;continue}Object.assign(ex,v)}else items.push(v)}}
+  if(ex){if(ex.src==='order'&&(!v.last||v.last<ex.last)){if(+it.count>1)ex.count=v.count;continue}Object.assign(ex,v)}else items.push(v)}}
 
 /* agent: AI reads words → fixed rules plan */
 let busy=false;
@@ -304,7 +305,7 @@ $('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('t
 /* start */
 formRows();
 const h=(location.hash||'').slice(1);let saved=null;try{saved=JSON.parse(localStorage.getItem('homedue2')||'null')}catch(e){}
-if(['plan','problem','log','setup'].includes(h)&&saved&&Array.isArray(saved.items)&&saved.items.length){items=saved.items;if(CITIES[saved.city])$('city').value=saved.city;if(saved.hh)$('hh').value=saved.hh;$('fromOrder').hidden=!saved.fromOrder;formRows();render();if(saved.msg){$('aiMsg').textContent=saved.msg;$('aiMsg').hidden=false}addLog('restore_after_refresh',{items:items.length},'ok');go(h)}
+if(['plan','problem','log','setup'].includes(h)&&saved&&Array.isArray(saved.items)&&saved.items.length){items=saved.items;if(CITIES[saved.city])$('city').value=saved.city;if(saved.hh)$('hh').value=saved.hh;$('free').placeholder='e.g. '+exText();$('fromOrder').hidden=!saved.fromOrder;formRows();render();if(saved.msg){$('aiMsg').textContent=saved.msg;$('aiMsg').hidden=false}addLog('restore_after_refresh',{items:items.length},'ok');go(h)}
 else if(h==='setup'){$('fromOrder').hidden=true;go('setup')}else go('order');
 }
 </script>
