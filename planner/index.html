@@ -58,7 +58,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
       <b style="font-size:15px">How was the service?</b>
       <div id="stars" style="display:flex;gap:6px;margin-top:8px" role="group" aria-label="Rate the service"></div>
     </div>
-    <div style="margin-top:14px;background:var(--vl);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
+    <div id="hdCard" style="margin-top:14px;background:var(--vl);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px">
       <span style="font-size:12px;font-weight:700;color:var(--vd)">NEW · HOMEDUE</span>
       <b style="font-size:18px;line-height:1.25">Keep track of your home, so nothing turns urgent</b>
       <div style="background:#fff;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px">
@@ -68,9 +68,11 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
       </div>
       <span class="small" style="color:#3a3a44">Reminders only when something is really due or a guarantee is ending.</span>
     </div>
+    <div id="hdOff" class="card small" hidden style="margin-top:14px;color:#3a3a44">No problem, we won't set up reminders. You can turn on My Home any time from your profile. <button class="btn txt" id="hdUndo" type="button" style="min-height:40px;width:auto;padding:0;color:var(--v);display:inline">Set it up now</button></div>
     <p class="small" style="text-align:center;margin-top:16px">Prototype of an in-app concept for an Urban Company case study. Not affiliated. Books nothing.</p>
+    <p class="small" style="text-align:center"><button class="btn txt" id="toSetupBlank" type="button" style="min-height:40px;width:auto;margin:0 auto;color:var(--v)">Demo: try it with your own home instead</button></p>
   </div>
-  <div class="foot"><button class="btn pri" id="toSetup" type="button">Set up My Home plan</button><button class="btn txt" id="toSetupBlank" type="button">Not now · try with my own home instead</button></div>
+  <div class="foot"><button class="btn pri" id="toSetup" type="button">Set up My Home plan</button><button class="btn txt" id="notNow" type="button">Not now</button></div>
 </section>
 
 <!-- 2. Setup -->
@@ -84,7 +86,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
     </div>
     <label class="fl" style="margin-top:14px">Tell me about the rest of your home
       <textarea id="free" placeholder="e.g. 3 bathrooms, deep cleaned in October. Kitchen never deep cleaned. Pest control was in August. RO filter changed a year ago."></textarea></label>
-    <button class="btn ghost" id="ex" type="button" style="margin-top:8px;min-height:44px">Fill an example</button>
+    <button class="btn ghost" id="ex" type="button" style="margin-top:8px;min-height:44px">Use an example text</button>
     <div id="chat" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
     <details style="margin-top:14px"><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Prefer a form? Add items one by one</summary>
       <div id="items"></div><button class="btn ghost" id="add" type="button" style="margin-top:8px;min-height:44px">Add item</button>
@@ -95,7 +97,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 
 <!-- 3. Plan -->
 <section id="s-plan" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
-  <div class="bar"><button class="icon" data-go="setup" aria-label="Edit home" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1>My Home</h1><button class="icon" data-go="log" aria-label="How it decided" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></button></div>
+  <div class="bar"><button class="icon" data-go="setup" aria-label="Edit home" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1>My Home</h1><button class="btn ghost" data-go="log" type="button" style="width:auto;min-height:40px;padding:0 12px;font-size:13px">Why these dates?</button></div>
   <div class="scr">
     <span class="small" id="pSub"></span>
     <div id="aiMsg" class="card" style="margin-top:10px;font-size:14px;white-space:pre-line;border-left:4px solid var(--v)" hidden></div>
@@ -120,7 +122,7 @@ textarea{min-height:120px;resize:vertical;line-height:1.45}
 
 <!-- 5. Tool log -->
 <section id="s-log" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
-  <div class="bar"><button class="icon" data-go="plan" aria-label="Back" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1>How it decided</h1></div>
+  <div class="bar"><button class="icon" data-go="plan" aria-label="Back" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><h1>Why these dates?</h1></div>
   <div class="scr">
     <p class="small">Every step the agent took, in order. The AI only reads your words; fixed rules set every date, season and guarantee.</p>
     <div id="log" style="display:flex;flex-direction:column;gap:6px"></div>
@@ -205,17 +207,21 @@ $('city').innerHTML=Object.keys(CITIES).map(c=>`<option>${esc(c)}</option>`).joi
 {const p=decide({cat:'ac',last:iso(ORDER_DATE),count:2});$('oG').textContent='till '+fmtS(addD(ORDER_DATE,90));$('oN').textContent=p.act==='wait'?'~'+p.due.toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'book by '+fmtS(p.bookBy)}
 let rating=0;const drawStars=()=>{$('stars').innerHTML=[1,2,3,4,5].map(i=>`<button class="star" type="button" data-r="${i}" aria-label="${i} star${i>1?'s':''}"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="${i<=rating?'#6e42e5':'#e6e6eb'}"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>`).join('')};
 drawStars();$('stars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){rating=+b.dataset.r;drawStars()}});
-$('toSetup').addEventListener('click',()=>{items=[{cat:'ac',last:iso(ORDER_DATE),count:2}];$('fromOrder').hidden=false;$('city').value='Bengaluru';addLog('import_from_order',{service:'AC service',count:2,date:iso(ORDER_DATE)},'added');formRows();go('setup')});
+$('toSetup').addEventListener('click',()=>{items=[{cat:'ac',last:iso(ORDER_DATE),count:2,src:'order'}];$('fromOrder').hidden=false;$('city').value='Bengaluru';addLog('import_from_order',{service:'AC service',count:2,date:iso(ORDER_DATE)},'added');formRows();go('setup')});
 $('toSetupBlank').addEventListener('click',()=>{items=[];$('fromOrder').hidden=true;formRows();go('setup')});
+$('notNow').addEventListener('click',()=>{$('hdCard').hidden=true;$('hdOff').hidden=false;$('toSetup').hidden=true;$('notNow').hidden=true;addLog('dismiss_offer',{},'customer chose Not now')});
+$('hdUndo').addEventListener('click',()=>{$('hdCard').hidden=false;$('hdOff').hidden=true;$('toSetup').hidden=false;$('notNow').hidden=false});
 
 /* form */
 const opts=Object.entries(KB).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');$('tc').innerHTML=opts;
 $('td').max=iso(today());
 function formRows(){$('items').innerHTML=items.map((it,i)=>`<div class="frow"><label class="fl">Item<select data-i="${i}" data-k="cat">${opts}</select></label><label class="fl">Last done<input type="month" max="${iso(today()).slice(0,7)}" data-i="${i}" data-k="last" value="${esc((it.last||'').slice(0,7))}"></label><label class="fl">Count<input type="number" min="1" max="9" data-i="${i}" data-k="count" value="${it.count||1}"></label><button type="button" data-del="${i}" aria-label="Remove item">✕</button></div>`).join('');items.forEach((it,i)=>{$('items').querySelector(`select[data-i="${i}"]`).value=it.cat})}
-$('items').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.k)return;items[i][t.dataset.k]=t.dataset.k==='count'?+t.value:t.value});
+$('items').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(!t.dataset.k)return;items[i][t.dataset.k]=t.dataset.k==='count'?+t.value:t.value;items[i].src='form'});
 $('items').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(+d,1);formRows()}});
-$('add').addEventListener('click',()=>{items.push({cat:'bath',last:'',count:1});formRows()});
-$('ex').addEventListener('click',()=>{$('free').value='3 bathrooms, deep cleaned last month. Kitchen deep cleaned in September. Pest control was in October. RO filter changed about a year ago. Family with kids.';$('hh').value='kids'});
+$('add').addEventListener('click',()=>{items.push({cat:'bath',last:'',count:1,src:'form'});formRows()});
+let hhTouched=false,cityTouched=false;$('city').addEventListener('change',()=>{cityTouched=true});$('hh').addEventListener('change',()=>{hhTouched=true});
+const exSync=()=>{$('ex').hidden=$('free').value.trim().length>0&&!exFilled};let exFilled=false;$('free').addEventListener('input',()=>{exFilled=false;exSync()});
+$('ex').addEventListener('click',()=>{exFilled=true;setTimeout(exSync);$('free').value='3 bathrooms, deep cleaned last month. Kitchen deep cleaned in September. Pest control was in October. RO filter changed about a year ago.'});
 
 /* plan */
 function render(){const P=items.map(decide).filter(Boolean).sort((a,b)=>a.due-b.due);
@@ -225,7 +231,7 @@ function render(){const P=items.map(decide).filter(Boolean).sort((a,b)=>a.due-b.
  $('sum').innerHTML=`<div class="sumc" style="background:var(--ambl)"><b>${n.book}</b><span style="color:var(--amb)">book ahead</span></div><div class="sumc" style="background:var(--vl)"><b>${n.soon}</b><span style="color:#4423a8">coming up</span></div><div class="sumc" style="background:var(--grnl)"><b>${n.wait}</b><span style="color:var(--grn)">not due yet</span></div>`;
  const G=[['book','BOOK AHEAD NOW','var(--amb)'],['soon','COMING UP · SET A REMINDER','#4423a8'],['wait','NOT DUE YET · NOTHING TO BOOK','var(--grn)']];
  $('plan').innerHTML=G.filter(([k])=>n[k]).map(([k,t,c])=>`<h3 style="color:${c}">${t}</h3>`+P.filter(p=>p.act===k).map(p=>`<div class="it ${k}"><div class="top"><b>${esc(p.name)}${p.count>1?' ×'+p.count:''}</b><span class="when" style="color:${c}">${k==='wait'?'~'+fmtS(p.due):p.days<0?'Overdue':'Book by '+fmtS(p.bookBy)}</span></div><p>${esc(p.why)}${p.last?` Last done ${fmt(p.last)}.`:''}</p>${k!=='book'?`<p><b>Meanwhile:</b> ${esc(p.diy)}</p>`:''}${p.g?`<div class="gu">Under the ${KB[p.cat].g}-day guarantee until ${fmt(p.g)}. If something's wrong, raise it in the app, not with a direct call.</div>`:''}${k!=='wait'?`<a href="${esc(gcal(p))}" target="_blank" rel="noopener">+ Add reminder to calendar</a>`:''}</div>`).join('')).join('');
- try{localStorage.setItem('homedue2',JSON.stringify({items,city:$('city').value,hh:$('hh').value}))}catch(e){}
+ try{localStorage.setItem('homedue2',JSON.stringify({items,city:$('city').value,hh:$('hh').value,msg:$('aiMsg').textContent,fromOrder:!$('fromOrder').hidden}))}catch(e){}
  return P}
 function summary(P,q){const b=P.filter(p=>p.act==='book'),s=P.filter(p=>p.act==='soon'),w=P.filter(p=>p.act==='wait'),L=[];
  if(b.length)L.push('Book ahead now: '+b.map(p=>`${p.name} by ${fmtS(p.bookBy)}`).join('; ')+'.');
@@ -247,23 +253,23 @@ function localParse(t){const T=today(),out={home:{},items:[],problem:null,questi
   out.items.push({cat,last,count:Math.min(n,9)})}}
  return out}
 
-function merge(list){for(const it of list){if(!KB[it.cat])continue;const v={cat:it.cat,last:/^\d{4}-\d{2}(-\d{2})?$/.test(it.last||'')?it.last:'',count:Math.min(Math.max(+it.count||1,1),9)};const ex=items.find(x=>x.cat===v.cat);
-  if(ex){if(ex.cat==='ac'&&!$('fromOrder').hidden&&!v.last)continue;Object.assign(ex,v)}else items.push(v)}}
+function merge(list){items=items.filter(x=>x.src!=='text');for(const it of list){if(!KB[it.cat])continue;const v={cat:it.cat,last:/^\d{4}-\d{2}(-\d{2})?$/.test(it.last||'')?it.last:'',count:Math.min(Math.max(+it.count||1,1),9),src:'text'};const ex=items.find(x=>x.cat===v.cat);
+  if(ex){if(ex.src==='order'&&(!v.last||v.last<ex.last)){if(it.count)ex.count=v.count;continue}Object.assign(ex,v)}else items.push(v)}}
 
 /* agent: AI reads words → fixed rules plan */
 let busy=false;
 async function build(){if(busy)return;const t=$('free').value.trim();busy=true;$('go').disabled=true;$('go').textContent='Building…';
  let note='',q='';
  if(t){let j=null;
-  try{const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,today:iso(today()),city:$('city').value,household:$('hh').value})});
+  try{const r=await fetch('/api/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,today:iso(today()),city:$('city').value,household:$('hh').value,known:items.filter(i=>i.last).map(i=>KB[i.cat].n+' (last done '+i.last+')')})});
    const d=await r.json().catch(()=>({}));if(r.ok){j=d;addLog('extract_home (AI)',{chars:t.length},{items:(d.items||[]).length,problem:!!d.problem})}else addLog('extract_home (AI)',{chars:t.length},'error: '+(d.error||r.status))}
   catch(e){addLog('extract_home (AI)',{chars:t.length},'error: offline')}
   if(!j){j=localParse(t);note='AI is offline right now, so I read this with simple rules. Please check the plan.\n';addLog('local_parse',{chars:t.length},{items:j.items.length})}
-  if(j.home){const i={};if(j.home.city&&CITIES[j.home.city]){$('city').value=j.home.city;i.city=j.home.city}if(['std','kids','elderly','pets'].includes(j.home.household)){$('hh').value=j.home.household;i.household=j.home.household}if(Object.keys(i).length)addLog('set_home',i,'ok')}
+  if(j.home){const i={};if(!cityTouched&&j.home.city&&CITIES[j.home.city]){$('city').value=j.home.city;i.city=j.home.city}if(!hhTouched&&['std','kids','elderly','pets'].includes(j.home.household)){$('hh').value=j.home.household;i.household=j.home.household}if(Object.keys(i).length)addLog('set_home',i,'ok')}
   merge(j.items||[]);addLog('add_items',{items:(j.items||[]).map(x=>x.cat)},'ok');q=j.question||'';
-  if(j.problem&&KB[j.problem.cat]){$('tc').value=j.problem.cat;$('tp').value=j.problem.problem||'';note+=`You mentioned a problem with ${KB[j.problem.cat].n.toLowerCase()}: tap "Something wrong?" below.\n`;addLog('flag_problem',j.problem,'sent to problem check')}}
+  if(j.problem&&KB[j.problem.cat]){$('tc').value=j.problem.cat;$('tp').value=j.problem.problem||'';note+=`You mentioned a problem with your ${KB[j.problem.cat].n.replace(/ service$/,'')}: tap "Something wrong?" below.\n`;addLog('flag_problem',j.problem,'sent to problem check')}}
  formRows();const P=render();addLog('build_plan',{},P.map(p=>p.name+': '+p.act));
- $('aiMsg').hidden=!P.length;$('aiMsg').textContent=note+summary(P,q);
+ $('aiMsg').hidden=!P.length;$('aiMsg').textContent=note+summary(P,q);try{const s=JSON.parse(localStorage.getItem('homedue2')||'{}');s.msg=$('aiMsg').textContent;localStorage.setItem('homedue2',JSON.stringify(s))}catch(e){}
  busy=false;$('go').disabled=false;$('go').textContent='Build my plan';go('plan')}
 $('go').addEventListener('click',build);
 
@@ -290,7 +296,9 @@ $('tgo').addEventListener('click',()=>{const inp={cat:$('tc').value,problem:$('t
 
 /* start */
 formRows();
-const h=(location.hash||'').slice(1);if(h==='setup'){$('fromOrder').hidden=true;go('setup')}else go('order');
+const h=(location.hash||'').slice(1);let saved=null;try{saved=JSON.parse(localStorage.getItem('homedue2')||'null')}catch(e){}
+if(['plan','problem','log','setup'].includes(h)&&saved&&Array.isArray(saved.items)&&saved.items.length){items=saved.items;if(CITIES[saved.city])$('city').value=saved.city;if(saved.hh)$('hh').value=saved.hh;$('fromOrder').hidden=!saved.fromOrder;formRows();render();if(saved.msg){$('aiMsg').textContent=saved.msg;$('aiMsg').hidden=false}addLog('restore_after_refresh',{items:items.length},'ok');go(h)}
+else if(h==='setup'){$('fromOrder').hidden=true;go('setup')}else go('order');
 }
 </script>
 </body>

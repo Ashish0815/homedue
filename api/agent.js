@@ -72,6 +72,7 @@ export default async function handler(req, res) {
 
   const prompt = `You extract facts about a home in India for a maintenance planner. Today is ${today}.
 Current settings: city=${CITIES.includes(body.city) ? body.city : 'unknown'}, household=${body.household || 'unknown'}.
+Already known from the customer's bookings (do not ask about these): ${Array.isArray(body.known) ? body.known.map((k) => String(k).slice(0, 80)).slice(0, 10).join('; ') || 'nothing' : 'nothing'}.
 Map what the user says ONLY to these categories: ${Object.entries(CATS).map(([k, v]) => `${k}=${v}`).join('; ')}.
 Rules:
 - Never invent a date. Resolve relative dates ("last March", "2 months ago") using today. If vague ("last summer"), pick the most likely month. If never done or unknown, use "".

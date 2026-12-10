@@ -125,7 +125,7 @@ select,input,button{font:inherit;font-size:16px;min-height:44px;padding:8px 10px
     <p><b>InstaHelp leaking into scope.</b> Rules missed 8 of 100 sampled reviews that were about house help ("insta package", "helper"). These were moved out of scope, so InstaHelp complaints don't inflate slot and cancellation rates.</p>
     <p><b>Quality and praise are under-detected.</b> Rules catch only about 4 in 10 quality complaints and positive reviews, which use varied words. Treat those rates as floors.</p>
     <p><b>False positives on "other app" and "number".</b> "Other UPI apps" and "her number for my mother" matched the local-alternative and off-platform rules. Off-platform counts were hand-checked.</p>
-    <p class="small">The hand-labelled 20-review golden set is scored in the AI Evidence Log.</p>
+    <p><b>Golden set: 20 reviews labelled by hand, blind to the engine.</b> The engine found the human-labelled main reason in <b>15 of 17</b> reviews (88%; 3 app-UX reviews have no rule theme) and matched the service category in <b>12 of 20</b> (60%). It misses: both InstaHelp reviews slipped past the scope filter, "bathroom grouting" was filed as cleaning not repairs, and "other UPI apps" was read as a competitor app. It also over-tags, about 2 themes per review, so its theme counts are upper bounds.</p>
   </div>
 </div></section>
 
